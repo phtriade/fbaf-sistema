@@ -1056,5 +1056,5 @@ require_once __DIR__ . '/../lay/cabecalho.php';
 <?php endif; ?>
 
 <?php
-$js = ['layout_cad_clube_pagamento'];
+$layJsExtra = ['layout_cad_clube_pagamento'];
 require_once __DIR__ . '/../lay/rodape.php';

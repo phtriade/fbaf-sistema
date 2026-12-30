@@ -42,7 +42,13 @@ $menuPublico = [
     ['rotulo' => 'Recordes',     'pagina' => '/site_recorde.php'],
 ];
 
+// CSS do módulo (cad, evt, fin, adm) carregado pela pasta da página em execução
+$layModulo   = basename(dirname($_SERVER['SCRIPT_NAME'] ?? ''));
 $layCssExtra = $layCssExtra ?? [];
+if (in_array($layModulo, ['cad', 'evt', 'fin', 'adm'], true)
+    && is_file(__DIR__ . '/layout_' . $layModulo . '.css')) {
+    $layCssExtra = array_unique(array_merge(['layout_' . $layModulo], $layCssExtra));
+}
 $uriAtual = $_SERVER['REQUEST_URI'] ?? '';
 ?>
 <!DOCTYPE html>

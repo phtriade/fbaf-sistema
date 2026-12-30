@@ -1,6 +1,6 @@
 <?php
 // =========================================================================
-// /cad/sys_clube_edit.php — Edição de clube (Master)
+// /adm/adm_clube_edit.php — Edição de clube (Master)
 //
 // Edita todos os campos de cad_clube, exceto ID.
 // Senha tem tratamento especial (password_hash via setSenhaClube).
@@ -13,8 +13,8 @@ require_once __DIR__ . '/../sys/config.php';
 require_once __DIR__ . '/../sys/fn_sessao.php';
 require_once __DIR__ . '/../sys/fn_acesso.php';
 require_once __DIR__ . '/../sys/fn_log.php';
-require_once __DIR__ . '/fn_clube.php';
-require_once __DIR__ . '/fn_usuario.php';
+require_once __DIR__ . '/../cad/fn_clube.php';
+require_once __DIR__ . '/../cad/fn_usuario.php';
 
 inicia_sessao();
 exigir_master();
@@ -23,14 +23,14 @@ exigir_master();
 $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 if ($id <= 0) {
     $_SESSION['flash'] = ['tipo' => 'danger', 'texto' => 'ID inválido.'];
-    header('Location: /cad/sys_clube.php', true, 303);
+    header('Location: /adm/adm_clube.php', true, 303);
     exit;
 }
 
 $clube = getClube($id);
 if ($clube === false) {
     $_SESSION['flash'] = ['tipo' => 'danger', 'texto' => "Clube ID $id não encontrado."];
-    header('Location: /cad/sys_clube.php', true, 303);
+    header('Location: /adm/adm_clube.php', true, 303);
     exit;
 }
 
@@ -72,7 +72,7 @@ function _sys_clb_edit_salvarLogo(array $files, int $idClube)
             return false;
         }
     }
-    $baseDir = __DIR__ . '/logo/';
+    $baseDir = dirname(__DIR__) . '/cad/logo/';
     if (!is_dir($baseDir)) {
         if (!@mkdir($baseDir, 0755, true)) {
             app_log('[sys_clube_edit::_salvarLogo] Falha ao criar pasta de upload.', 'ERRO');
@@ -273,7 +273,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     } else {
                         $_SESSION['flash'] = ['tipo' => 'warning', 'texto' => 'Dados salvos, mas não foi possível alterar a senha. Tente novamente.'];
                     }
-                    header('Location: /cad/sys_clube.php', true, 303);
+                    header('Location: /adm/adm_clube.php', true, 303);
                     exit;
                 }
             }
@@ -338,11 +338,11 @@ require_once __DIR__ . '/../lay/cabecalho.php';
         <div>
             <h1 style="margin-bottom:4px;">Editar clube</h1>
             <p class="muted" style="margin:0;">
-                ID: <strong><?= (int) $clube['ID'] ?></strong> —
+                ID: <strong><?= (int) $id ?></strong> —
                 Nome atual: <strong><?= htmlspecialchars((string) $clube['nome'], ENT_QUOTES, 'UTF-8') ?></strong>
             </p>
         </div>
-        <a href="/cad/sys_clube.php" class="btn btn-secondary btn-sm">← Voltar</a>
+        <a href="/adm/adm_clube.php" class="btn btn-secondary btn-sm">← Voltar</a>
     </div>
 
     <?php if ($flash !== null): ?>
@@ -453,7 +453,7 @@ require_once __DIR__ . '/../lay/cabecalho.php';
 
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:20px;">
             <button type="submit" class="btn">Salvar Alterações</button>
-            <a href="/cad/sys_clube.php" class="btn btn-secondary">Cancelar</a>
+            <a href="/adm/adm_clube.php" class="btn btn-secondary">Cancelar</a>
         </div>
     </form>
 </section>

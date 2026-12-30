@@ -1,6 +1,6 @@
 <?php
 // =========================================================================
-// /cad/sys_clube.php — Administração de clubes (Master)
+// /adm/adm_clube.php — Administração de clubes (Master)
 //
 // Funcionalidades:
 //   - Importação em massa via CSV (;), com preview: válidos à esquerda,
@@ -17,8 +17,8 @@ require_once __DIR__ . '/../sys/config.php';
 require_once __DIR__ . '/../sys/fn_sessao.php';
 require_once __DIR__ . '/../sys/fn_acesso.php';
 require_once __DIR__ . '/../sys/fn_log.php';
-require_once __DIR__ . '/fn_clube.php';
-require_once __DIR__ . '/fn_usuario.php';
+require_once __DIR__ . '/../cad/fn_clube.php';
+require_once __DIR__ . '/../cad/fn_usuario.php';
 
 inicia_sessao();
 exigir_master();
@@ -238,7 +238,7 @@ function _sys_clubes_csv_validar(
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($_POST['csrf']) || !hash_equals($csrf, $_POST['csrf'])) {
         $_SESSION['flash'] = ['tipo' => 'danger', 'texto' => 'Sessão expirada. Recarregue a página.'];
-        header('Location: /cad/sys_clube.php', true, 303);
+        header('Location: /adm/adm_clube.php', true, 303);
         exit;
     }
 
@@ -303,7 +303,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ];
             }
         }
-        header('Location: /cad/sys_clube.php', true, 303);
+        header('Location: /adm/adm_clube.php', true, 303);
         exit;
     }
 
@@ -313,7 +313,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($preview === null || empty($preview['valid'])) {
             $_SESSION['flash'] = ['tipo' => 'warning', 'texto' => 'Nada para confirmar (sessão expirada ou lista vazia).'];
             unset($_SESSION['csv_preview_clube']);
-            header('Location: /cad/sys_clube.php', true, 303);
+            header('Location: /adm/adm_clube.php', true, 303);
             exit;
         }
 
@@ -353,7 +353,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['flash'] = ['tipo' => 'warning', 'texto' => "$okCount incluído(s), $failCount falha(s): $detalhe"];
         }
         @gravaLog(usuario_id(), null, 'CSV_CLB', "Importou $okCount clube(s) via CSV");
-        header('Location: /cad/sys_clube.php', true, 303);
+        header('Location: /adm/adm_clube.php', true, 303);
         exit;
     }
 
@@ -361,7 +361,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'cancel_csv') {
         unset($_SESSION['csv_preview_clube']);
         $_SESSION['flash'] = ['tipo' => 'info', 'texto' => 'Importação cancelada.'];
-        header('Location: /cad/sys_clube.php', true, 303);
+        header('Location: /adm/adm_clube.php', true, 303);
         exit;
     }
 
@@ -378,12 +378,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['flash'] = ['tipo' => 'danger', 'texto' => "Não foi possível remover o clube ID $id."];
             }
         }
-        header('Location: /cad/sys_clube.php', true, 303);
+        header('Location: /adm/adm_clube.php', true, 303);
         exit;
     }
 
     $_SESSION['flash'] = ['tipo' => 'warning', 'texto' => 'Ação desconhecida.'];
-    header('Location: /cad/sys_clube.php', true, 303);
+    header('Location: /adm/adm_clube.php', true, 303);
     exit;
 }
 
@@ -476,7 +476,7 @@ require_once __DIR__ . '/../lay/cabecalho.php';
                 📤 Importar CSV
             </button>
         </form>
-        <a href="/cad/sys_clube.php?download_template=1" class="btn btn-secondary btn-sm">
+        <a href="/adm/adm_clube.php?download_template=1" class="btn btn-secondary btn-sm">
             ⬇️ Baixar modelo CSV
         </a>
         <a href="/cad/usuario_index.php" class="btn btn-secondary btn-sm">
@@ -587,7 +587,7 @@ require_once __DIR__ . '/../lay/cabecalho.php';
 
 <section class="card">
     <h2>Filtro</h2>
-    <form method="get" action="/cad/sys_clube.php" style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
+    <form method="get" action="/adm/adm_clube.php" style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
         <div style="flex:1; min-width:220px;">
             <label for="f-nome" style="display:block; font-size:.82rem; margin-bottom:4px;">Nome</label>
             <input type="text" id="f-nome" name="nome"
@@ -596,7 +596,7 @@ require_once __DIR__ . '/../lay/cabecalho.php';
         </div>
         <div>
             <button type="submit" class="btn">Filtrar</button>
-            <a href="/cad/sys_clube.php" class="btn btn-secondary">Limpar</a>
+            <a href="/adm/adm_clube.php" class="btn btn-secondary">Limpar</a>
         </div>
     </form>
 </section>
@@ -649,7 +649,7 @@ require_once __DIR__ . '/../lay/cabecalho.php';
                             </span>
                         </td>
                         <td style="text-align:right; white-space:nowrap;">
-                            <a href="/cad/sys_clube_edit.php?id=<?= (int) $c['ID'] ?>" class="btn btn-sm btn-secondary">Editar</a>
+                            <a href="/adm/adm_clube_edit.php?id=<?= (int) $c['ID'] ?>" class="btn btn-sm btn-secondary">Editar</a>
                             <form method="post" style="display:inline;"
                                   onsubmit="return confirm('Apagar o clube ID <?= (int) $c['ID'] ?> (<?= htmlspecialchars((string) $c['nome'], ENT_QUOTES, 'UTF-8') ?>)?\n\nUsuários vinculados serão desvinculados (idClube = NULL).\nDocumentos, logs e pagamentos serão ajustados conforme as regras de FK.\n\nEsta ação não pode ser desfeita.');">
                                 <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>">

@@ -150,6 +150,10 @@ require_once __DIR__ . '/../lay/cabecalho.php';
         <span class="btn-icon" aria-hidden="true">🔄</span>
         Transferência
     </a>
+    <a href="/cad/clube_perfil.php" class="btn">
+        <span class="btn-icon" aria-hidden="true">⚙️</span>
+        Perfil do Clube
+    </a>
 </nav>
 
 <?php

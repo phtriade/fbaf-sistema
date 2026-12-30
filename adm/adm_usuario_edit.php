@@ -1,6 +1,6 @@
 <?php
 // =========================================================================
-// /cad/sys_usuario_edit.php — Edição de usuário (Master)
+// /adm/adm_usuario_edit.php — Edição de usuário (Master)
 //
 // Edita todos os campos de cad_usuario, exceto ID.
 // Senha tem tratamento especial (password_hash via setSenhaUsuario).
@@ -15,8 +15,8 @@ require_once __DIR__ . '/../sys/config.php';
 require_once __DIR__ . '/../sys/fn_sessao.php';
 require_once __DIR__ . '/../sys/fn_acesso.php';
 require_once __DIR__ . '/../sys/fn_log.php';
-require_once __DIR__ . '/fn_usuario.php';
-require_once __DIR__ . '/fn_clube.php';
+require_once __DIR__ . '/../cad/fn_usuario.php';
+require_once __DIR__ . '/../cad/fn_clube.php';
 
 inicia_sessao();
 exigir_master();
@@ -25,14 +25,14 @@ exigir_master();
 $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 if ($id <= 0) {
     $_SESSION['flash'] = ['tipo' => 'danger', 'texto' => 'ID inválido.'];
-    header('Location: /cad/sys_usuario.php', true, 303);
+    header('Location: /adm/adm_usuario.php', true, 303);
     exit;
 }
 
 $user = getUsuario($id);
 if ($user === false) {
     $_SESSION['flash'] = ['tipo' => 'danger', 'texto' => "Usuário ID $id não encontrado."];
-    header('Location: /cad/sys_usuario.php', true, 303);
+    header('Location: /adm/adm_usuario.php', true, 303);
     exit;
 }
 
@@ -96,7 +96,7 @@ function _sys_edit_salvarFoto(array $files, int $idUsuario)
             return false;
         }
     }
-    $baseDir = __DIR__ . '/foto/';
+    $baseDir = dirname(__DIR__) . '/cad/foto/';
     if (!is_dir($baseDir)) {
         if (!@mkdir($baseDir, 0755, true)) {
             app_log('[sys_usuario_edit::_salvarFoto] Falha ao criar pasta de upload.', 'ERRO');
@@ -420,7 +420,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     } else {
                         $_SESSION['flash'] = ['tipo' => 'warning', 'texto' => 'Dados salvos, mas não foi possível alterar a senha. Tente novamente.'];
                     }
-                    header('Location: /cad/sys_usuario.php', true, 303);
+                    header('Location: /adm/adm_usuario.php', true, 303);
                     exit;
                 }
             }
@@ -489,11 +489,11 @@ require_once __DIR__ . '/../lay/cabecalho.php';
         <div>
             <h1 style="margin-bottom:4px;">Editar usuário</h1>
             <p class="muted" style="margin:0;">
-                ID: <strong><?= (int) $user['ID'] ?></strong> —
+                ID: <strong><?= (int) $id ?></strong> —
                 Nome atual: <strong><?= htmlspecialchars((string) $user['nome'], ENT_QUOTES, 'UTF-8') ?></strong>
             </p>
         </div>
-        <a href="/cad/sys_usuario.php" class="btn btn-secondary btn-sm">← Voltar</a>
+        <a href="/adm/adm_usuario.php" class="btn btn-secondary btn-sm">← Voltar</a>
     </div>
 
     <?php if ($flash !== null): ?>
@@ -592,7 +592,7 @@ require_once __DIR__ . '/../lay/cabecalho.php';
         <?php if (empty($opcoesClube)): ?>
             <div class="alert alert-warning" role="alert">
                 Nenhum clube cadastrado ainda. Cadastre um clube em
-                <a href="/cad/sys_clube.php">Clubes</a> para poder vinculá-lo a este usuário.
+                <a href="/adm/adm_clube.php">Clubes</a> para poder vinculá-lo a este usuário.
             </div>
             <input type="hidden" name="idClube" value="">
         <?php else: ?>
@@ -767,7 +767,7 @@ require_once __DIR__ . '/../lay/cabecalho.php';
 
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:20px;">
             <button type="submit" class="btn">Salvar Alterações</button>
-            <a href="/cad/sys_usuario.php" class="btn btn-secondary">Cancelar</a>
+            <a href="/adm/adm_usuario.php" class="btn btn-secondary">Cancelar</a>
         </div>
     </form>
 </section>

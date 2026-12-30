@@ -726,5 +726,5 @@ require_once __DIR__ . '/../lay/cabecalho.php';
 </dialog>
 
 <?php
-$js = ['layout_cad_usuario_perfil'];
+$layJsExtra = ['layout_cad_usuario_perfil'];
 require_once __DIR__ . '/../lay/rodape.php';

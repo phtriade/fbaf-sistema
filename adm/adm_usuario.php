@@ -1,6 +1,6 @@
 <?php
 // =========================================================================
-// /cad/sys_usuario.php — Administração de usuários (Master)
+// /adm/adm_usuario.php — Administração de usuários (Master)
 //
 // Funcionalidades:
 //   - Importação em massa via CSV (;), com preview: válidos à esquerda,
@@ -16,8 +16,8 @@ require_once __DIR__ . '/../sys/config.php';
 require_once __DIR__ . '/../sys/fn_sessao.php';
 require_once __DIR__ . '/../sys/fn_acesso.php';
 require_once __DIR__ . '/../sys/fn_log.php';
-require_once __DIR__ . '/fn_usuario.php';
-require_once __DIR__ . '/fn_clube.php';
+require_once __DIR__ . '/../cad/fn_usuario.php';
+require_once __DIR__ . '/../cad/fn_clube.php';
 
 inicia_sessao();
 exigir_master();
@@ -282,7 +282,7 @@ function _sys_usuarios_csv_validar(array $fields, array $headerMap, array &$seen
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($_POST['csrf']) || !hash_equals($csrf, $_POST['csrf'])) {
         $_SESSION['flash'] = ['tipo' => 'danger', 'texto' => 'Sessão expirada. Recarregue a página.'];
-        header('Location: /cad/sys_usuario.php', true, 303);
+        header('Location: /adm/adm_usuario.php', true, 303);
         exit;
     }
 
@@ -342,7 +342,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ];
             }
         }
-        header('Location: /cad/sys_usuario.php', true, 303);
+        header('Location: /adm/adm_usuario.php', true, 303);
         exit;
     }
 
@@ -352,7 +352,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($preview === null || empty($preview['valid'])) {
             $_SESSION['flash'] = ['tipo' => 'warning', 'texto' => 'Nada para confirmar (sessão expirada ou lista vazia).'];
             unset($_SESSION['csv_preview']);
-            header('Location: /cad/sys_usuario.php', true, 303);
+            header('Location: /adm/adm_usuario.php', true, 303);
             exit;
         }
 
@@ -392,7 +392,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['flash'] = ['tipo' => 'warning', 'texto' => "$okCount incluído(s), $failCount falha(s): $detalhe"];
         }
         @gravaLog(usuario_id(), null, 'CSV_USR', "Importou $okCount usuário(s) via CSV");
-        header('Location: /cad/sys_usuario.php', true, 303);
+        header('Location: /adm/adm_usuario.php', true, 303);
         exit;
     }
 
@@ -400,7 +400,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'cancel_csv') {
         unset($_SESSION['csv_preview']);
         $_SESSION['flash'] = ['tipo' => 'info', 'texto' => 'Importação cancelada.'];
-        header('Location: /cad/sys_usuario.php', true, 303);
+        header('Location: /adm/adm_usuario.php', true, 303);
         exit;
     }
 
@@ -419,12 +419,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['flash'] = ['tipo' => 'danger', 'texto' => "Não foi possível remover o usuário ID $id."];
             }
         }
-        header('Location: /cad/sys_usuario.php', true, 303);
+        header('Location: /adm/adm_usuario.php', true, 303);
         exit;
     }
 
     $_SESSION['flash'] = ['tipo' => 'warning', 'texto' => 'Ação desconhecida.'];
-    header('Location: /cad/sys_usuario.php', true, 303);
+    header('Location: /adm/adm_usuario.php', true, 303);
     exit;
 }
 
@@ -502,7 +502,7 @@ require_once __DIR__ . '/../lay/cabecalho.php';
                 📤 Importar CSV
             </button>
         </form>
-        <a href="/cad/sys_usuario.php?download_template=1" class="btn btn-secondary btn-sm">
+        <a href="/adm/adm_usuario.php?download_template=1" class="btn btn-secondary btn-sm">
             ⬇️ Baixar modelo CSV
         </a>
         <a href="/cad/usuario_index.php" class="btn btn-secondary btn-sm">
@@ -616,7 +616,7 @@ require_once __DIR__ . '/../lay/cabecalho.php';
 
 <section class="card">
     <h2>Filtros</h2>
-    <form method="get" action="/cad/sys_usuario.php" style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
+    <form method="get" action="/adm/adm_usuario.php" style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
         <div style="flex:1; min-width:130px;">
             <label for="f-matricula" style="display:block; font-size:.82rem; margin-bottom:4px;">Matrícula (ID)</label>
             <input type="text" id="f-matricula" name="matricula"
@@ -640,7 +640,7 @@ require_once __DIR__ . '/../lay/cabecalho.php';
         </div>
         <div>
             <button type="submit" class="btn">Filtrar</button>
-            <a href="/cad/sys_usuario.php" class="btn btn-secondary">Limpar</a>
+            <a href="/adm/adm_usuario.php" class="btn btn-secondary">Limpar</a>
         </div>
     </form>
 </section>
@@ -711,7 +711,7 @@ require_once __DIR__ . '/../lay/cabecalho.php';
                         <td><?= htmlspecialchars((string) ($u['email'] ?? ''), ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars($clubeDisplay, ENT_QUOTES, 'UTF-8') ?></td>
                         <td style="text-align:right; white-space:nowrap;">
-                            <a href="/cad/sys_usuario_edit.php?id=<?= (int) $u['ID'] ?>" class="btn btn-sm btn-secondary">Editar</a>
+                            <a href="/adm/adm_usuario_edit.php?id=<?= (int) $u['ID'] ?>" class="btn btn-sm btn-secondary">Editar</a>
                             <form method="post" style="display:inline;"
                                   onsubmit="return confirm('Apagar o usuário ID <?= (int) $u['ID'] ?>?\n\nEsta ação não pode ser desfeita.');">
                                 <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>">

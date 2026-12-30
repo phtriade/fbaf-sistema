@@ -684,5 +684,5 @@ require_once __DIR__ . '/../lay/cabecalho.php';
 <?php endif; ?>
 
 <?php
-$js = ['layout_cad_integrantes'];
+$layJsExtra = ['layout_cad_integrantes'];
 require_once __DIR__ . '/../lay/rodape.php';
