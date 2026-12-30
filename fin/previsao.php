@@ -232,7 +232,6 @@ $saldoReal = $totalReal['entrada'] - $totalReal['despesa'];
 $pageTitle = 'Previsão Orçamentária — Financeiro — FBAF';
 $activeNav = 'fin';
 require_once __DIR__ . '/../lay/cabecalho.php';
-fin_render_css();
 ?>
 
 <style>

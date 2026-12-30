@@ -604,7 +604,6 @@ unset($_SESSION['pat_dialog_open'], $_SESSION['pat_dialog_data']);
 $pageTitle = 'Patrimônio — Financeiro — FBAF';
 $activeNav = 'fin';
 require_once __DIR__ . '/../lay/cabecalho.php';
-fin_render_css();
 ?>
 
 <style>

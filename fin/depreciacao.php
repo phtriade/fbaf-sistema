@@ -561,7 +561,6 @@ unset($_SESSION['flash']);
 $pageTitle = 'Depreciação — Financeiro — FBAF';
 $activeNav = 'fin';
 require_once __DIR__ . '/../lay/cabecalho.php';
-fin_render_css();
 ?>
 
 <style>
