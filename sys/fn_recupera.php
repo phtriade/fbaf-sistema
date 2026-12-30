@@ -7,11 +7,9 @@
 //
 // Fluxos:
 //   1) via e-mail:
-//        - gera senha aleatória de 8 dígitos
-//        - grava o hash em cad_usuario/cad_clube
-//        - cria token em cad_recupera (24h)
-//        - envia e-mail com a senha + link com o código
-//        - ao clicar no link (recupera.php?codigo=XXX), confirma a troca
+//        - cria token de uso único em cad_recupera (grava só o hash SHA-256)
+//        - envia e-mail com o link (nenhuma senha é alterada nem enviada)
+//        - ao abrir o link, o dono do e-mail define a nova senha
 //   2) via CPF + dtNasc + nome (somente usuário):
 //        - valida os três campos
 //        - permite trocar a senha imediatamente
@@ -21,7 +19,9 @@ declare(strict_types=1);
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/fn_sessao.php';
 
-const RECUPERA_EXPIRA_HORAS = 24;
+const RECUPERA_EXPIRA_HORAS   = 1;
+const RECUPERA_INTERVALO_SEG  = 120; // intervalo mínimo entre pedidos da mesma conta
+const RECUPERA_SENHA_MIN_LEN  = 6;
 
 // =========================================================================
 // Helpers de token
@@ -32,10 +32,9 @@ function _recupera_gerarCodigo(): string
     return bin2hex(random_bytes(32)); // 64 chars hex
 }
 
-function _recupera_gerarSenha(): string
+function _recupera_hash(string $codigo): string
 {
-    // 8 dígitos numéricos, sem zeros à esquerda (evita confusão com O/0)
-    return (string) random_int(10000000, 99999999);
+    return hash('sha256', $codigo); // 64 chars, cabe em cad_recupera.codigo
 }
 
 /**
@@ -58,7 +57,7 @@ function recupera_criarToken(?int $idUsuario, ?int $idClube): ?string
         $stmt->execute([
             ':u'   => $idUsuario,
             ':c'   => $idClube,
-            ':cod' => $codigo,
+            ':cod' => _recupera_hash($codigo),
             ':dc'  => date('Y-m-d H:i:s'),
             ':de'  => $expira,
         ]);
@@ -85,7 +84,7 @@ function recupera_buscarToken(string $codigo): ?array
                 AND dtExpira >= :agora
               LIMIT 1'
         );
-        $stmt->execute([':c' => $codigo, ':agora' => date('Y-m-d H:i:s')]);
+        $stmt->execute([':c' => _recupera_hash($codigo), ':agora' => date('Y-m-d H:i:s')]);
         $row = $stmt->fetch();
         if ($row === false) return null;
         return [
@@ -99,56 +98,29 @@ function recupera_buscarToken(string $codigo): ?array
     }
 }
 
-function recupera_marcarUsado(int $tokenId): bool
-{
-    try {
-        $stmt = db()->prepare('UPDATE cad_recupera SET usado = 1 WHERE ID = :id');
-        $stmt->execute([':id' => $tokenId]);
-        return true;
-    } catch (PDOException $e) {
-        app_log('[fn_recupera::marcarUsado] ' . $e->getMessage(), 'ERRO');
-        return false;
-    }
-}
-
 // =========================================================================
-// Envio de e-mail (isolado — trocar aqui por SMTP/SendGrid/mail() real)
+// Envio de e-mail (isolado — trocar aqui por SMTP/SendGrid se necessário)
 // =========================================================================
 
 /**
- * Envia o e-mail de recuperação. Hoje grava em /log/mail.log (fallback)
- * e, se mail() estiver disponível, também tenta enviar.
- *
- * Retorna true se pelo menos uma via funcionou.
+ * Envia o link de recuperação. O link NUNCA é gravado em log.
  */
-function recupera_enviarEmail(string $para, string $nome, string $senha, string $link): bool
+function recupera_enviarEmail(string $para, string $nome, string $link): bool
 {
-    $assunto = 'FBAF — Recuperação de senha';
+    $assunto = 'FBAF - Recuperacao de senha';
     $body = "Olá, {$nome}.\n\n"
-          . "Sua nova senha temporária é: {$senha}\n\n"
-          . "Para confirmar a troca, acesse o link abaixo em até " . RECUPERA_EXPIRA_HORAS . " horas:\n"
+          . "Para definir uma nova senha, acesse o link abaixo em até "
+          . RECUPERA_EXPIRA_HORAS . " hora:\n"
           . "{$link}\n\n"
-          . "Se você não solicitou esta recuperação, ignore este e-mail.\n\n"
+          . "Se você não solicitou, ignore este e-mail. Sua senha continua a mesma.\n\n"
           . "Federação Baiana de Arco e Flecha";
 
-    // Fallback: grava em /log/mail.log para auditoria/dev
-    $logDir = dirname(__DIR__) . '/log';
-    if (is_dir($logDir) && is_writable($logDir)) {
-        @file_put_contents(
-            $logDir . '/mail.log',
-            '[' . date('Y-m-d H:i:s') . "] PARA: {$para} | ASSUNTO: {$assunto}\n{$body}\n" . str_repeat('-', 60) . "\n",
-            FILE_APPEND | LOCK_EX
-        );
-    }
+    if (!function_exists('mail')) return false;
 
-    // Tenta enviar via mail() se disponível
-    if (function_exists('mail')) {
-        $headers = "From: no-reply@" . ($_SERVER['HTTP_HOST'] ?? 'localhost') . "\r\n"
-                 . "Content-Type: text/plain; charset=UTF-8\r\n";
-        @mail($para, $assunto, $body, $headers);
-    }
-
-    return true;
+    $host = parse_url(BASE_URL, PHP_URL_HOST) ?: 'localhost';
+    $headers = "From: no-reply@{$host}\r\n"
+             . "Content-Type: text/plain; charset=UTF-8\r\n";
+    return @mail($para, $assunto, $body, $headers);
 }
 
 // =========================================================================
@@ -185,50 +157,101 @@ function recupera_buscarPorEmail(string $email): ?array
 }
 
 /**
- * Gera senha aleatória, grava em cad_usuario/cad_clube (via setSenha*),
- * cria token e envia e-mail. Retorna true se tudo correu bem.
+ * Há um pedido recente para a mesma conta? (evita disparo repetido de e-mails)
  */
-function recupera_porEmail(string $email, string $baseUrl): bool
+function recupera_pedidoRecente(string $coluna, int $id): bool
 {
-    $alvo = recupera_buscarPorEmail($email);
-    if ($alvo === null) return false;
-
-    $senha = _recupera_gerarSenha();
-
-    // Grava a senha nova
-    if ($alvo['tipo'] === 'usuario') {
-        require_once __DIR__ . '/../cad/fn_usuario.php';
-        if (!setSenhaUsuario($alvo['ID'], $senha)) return false;
-        $codigo = recupera_criarToken($alvo['ID'], null);
-    } else {
-        require_once __DIR__ . '/../cad/fn_clube.php';
-        if (!setSenhaClube($alvo['ID'], $senha)) return false;
-        $codigo = recupera_criarToken(null, $alvo['ID']);
-    }
-    if ($codigo === null) return false;
-
-    $link = rtrim($baseUrl, '/') . '/cad/recupera.php?codigo=' . urlencode($codigo);
-    return recupera_enviarEmail($alvo['email'], $alvo['nome'], $senha, $link);
+    // $coluna vem somente deste arquivo: 'idUsuario' ou 'idClube'
+    $stmt = db()->prepare(
+        "SELECT ID FROM cad_recupera WHERE {$coluna} = :id AND usado = 0 AND dtCriacao > :lim LIMIT 1"
+    );
+    $stmt->execute([':id' => $id, ':lim' => date('Y-m-d H:i:s', time() - RECUPERA_INTERVALO_SEG)]);
+    return $stmt->fetch() !== false;
 }
 
 /**
- * Confirma um token (link de e-mail). Retorna o alvo (['tipo','ID']) ou null.
- * A senha já foi gravada no passo anterior — aqui só valida o token e o
- * marca como usado (impede reuso).
+ * Invalida todos os links pendentes da conta.
  */
-function recupera_confirmarToken(string $codigo): ?array
+function recupera_invalidarTokens(string $coluna, int $id): void
 {
+    $stmt = db()->prepare("UPDATE cad_recupera SET usado = 1 WHERE {$coluna} = :id AND usado = 0");
+    $stmt->execute([':id' => $id]);
+}
+
+/**
+ * Cria o token e envia o link. NÃO altera a senha.
+ * O endereço do site vem de BASE_URL (config.php), nunca do cabeçalho Host.
+ */
+function recupera_porEmail(string $email): bool
+{
+    if (!defined('BASE_URL') || BASE_URL === '') {
+        app_log('[fn_recupera::porEmail] Defina BASE_URL em sys/config.php', 'ERRO');
+        return false;
+    }
+
+    $alvo = recupera_buscarPorEmail($email);
+    if ($alvo === null) return false;
+
+    $ehUsuario = $alvo['tipo'] === 'usuario';
+    $coluna    = $ehUsuario ? 'idUsuario' : 'idClube';
+
+    try {
+        if (recupera_pedidoRecente($coluna, $alvo['ID'])) return true;
+        recupera_invalidarTokens($coluna, $alvo['ID']);
+    } catch (PDOException $e) {
+        app_log('[fn_recupera::porEmail] ' . $e->getMessage(), 'ERRO');
+        return false;
+    }
+
+    $codigo = recupera_criarToken($ehUsuario ? $alvo['ID'] : null, $ehUsuario ? null : $alvo['ID']);
+    if ($codigo === null) return false;
+
+    $link = rtrim(BASE_URL, '/') . '/cad/recupera.php?codigo=' . urlencode($codigo);
+    return recupera_enviarEmail($alvo['email'], $alvo['nome'], $link);
+}
+
+/**
+ * Consome o link e grava a nova senha, numa única transação.
+ * Retorna ['tipo','ID'] ou null (link inválido/expirado/usado ou falha).
+ */
+function recupera_redefinirSenha(string $codigo, string $novaSenha): ?array
+{
+    if (strlen($novaSenha) < RECUPERA_SENHA_MIN_LEN) return null;
+
     $tok = recupera_buscarToken($codigo);
     if ($tok === null) return null;
 
-    $alvo = null;
-    if ($tok['idUsuario'] !== null) {
-        $alvo = ['tipo' => 'usuario', 'ID' => $tok['idUsuario']];
-    } elseif ($tok['idClube'] !== null) {
-        $alvo = ['tipo' => 'clube', 'ID' => $tok['idClube']];
+    $ehUsuario = $tok['idUsuario'] !== null;
+    $id        = $ehUsuario ? $tok['idUsuario'] : $tok['idClube'];
+    if ($id === null) return null;
+
+    require_once __DIR__ . '/../cad/' . ($ehUsuario ? 'fn_usuario.php' : 'fn_clube.php');
+
+    $pdo = db();
+    try {
+        $pdo->beginTransaction();
+
+        // Só um pedido consegue consumir o token
+        $stmt = $pdo->prepare('UPDATE cad_recupera SET usado = 1 WHERE ID = :id AND usado = 0');
+        $stmt->execute([':id' => $tok['ID']]);
+
+        $ok = $stmt->rowCount() === 1
+            && ($ehUsuario ? setSenhaUsuario($id, $novaSenha) : setSenhaClube($id, $novaSenha));
+
+        if (!$ok) {
+            $pdo->rollBack();
+            return null;
+        }
+
+        recupera_invalidarTokens($ehUsuario ? 'idUsuario' : 'idClube', $id);
+        $pdo->commit();
+    } catch (PDOException $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        app_log('[fn_recupera::redefinirSenha] ' . $e->getMessage(), 'ERRO');
+        return null;
     }
-    recupera_marcarUsado($tok['ID']);
-    return $alvo;
+
+    return ['tipo' => $ehUsuario ? 'usuario' : 'clube', 'ID' => $id];
 }
 
 // =========================================================================

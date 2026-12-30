@@ -3,9 +3,8 @@
 // /cad/recupera.php — Recuperação de senha (usuário ou clube)
 //
 // Modo 1 (bloco 1): via E-MAIL
-//   - Digita o e-mail, sistema gera senha aleatória (8 dígitos),
-//     grava em cad_usuario/cad_clube, envia e-mail com senha + link
-//   - Ao clicar no link (?codigo=XXX), confirma a troca
+//   - Digita o e-mail e recebe um link de uso único (a senha não muda ainda)
+//   - Ao abrir o link (?codigo=XXX), define a nova senha
 //
 // Modo 2 (bloco 2): via NOME + DT.NASCIMENTO + CPF (somente usuário)
 //   - Valida os três campos; se OK, abre dialog para nova senha
@@ -31,21 +30,15 @@ $csrf = $_SESSION['csrf_token'];
 $flash = null;
 
 // -------------------------------------------------------------------------
-// ?codigo=XXX → confirma token (link do e-mail)
+// ?codigo=XXX → link do e-mail: só confere; a senha muda no POST
 // -------------------------------------------------------------------------
-$tokenConfirmado = null;
-if (!empty($_GET['codigo'])) {
-    $tok = recupera_confirmarToken((string) $_GET['codigo']);
-    if ($tok !== null) {
-        $tokenConfirmado = $tok;
-        @gravaLog(
-            $tok['tipo'] === 'usuario' ? $tok['ID'] : null,
-            $tok['tipo'] === 'clube'   ? $tok['ID'] : null,
-            'RECUPERA_OK',
-            "Confirmação de recuperação de senha via link"
-        );
-    } else {
-        $flash = ['tipo' => 'danger', 'texto' => 'Código de recuperação inválido ou expirado.'];
+$codigo      = (string) ($_GET['codigo'] ?? '');
+$tokenValido = false;
+if ($codigo !== '') {
+    header('Referrer-Policy: no-referrer');
+    $tokenValido = recupera_buscarToken($codigo) !== null;
+    if (!$tokenValido) {
+        $flash = ['tipo' => 'danger', 'texto' => 'Link inválido, já usado ou expirado. Peça um novo.'];
     }
 }
 
@@ -58,21 +51,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $action = $_POST['action'] ?? '';
 
-        // -------- Modo 1: enviar senha aleatória por e-mail --------
+        // -------- Modo 1a: enviar link por e-mail --------
         if ($action === 'enviar_email') {
             $email = trim((string) ($_POST['email'] ?? ''));
             if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 $flash = ['tipo' => 'danger', 'texto' => 'Informe um e-mail válido.'];
             } else {
-                $baseUrl = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https://' : 'http://')
-                         . ($_SERVER['HTTP_HOST'] ?? 'localhost');
-                $ok = recupera_porEmail($email, $baseUrl);
+                $ok = recupera_porEmail($email);
                 // Mensagem genérica para não enumerar contas
-                $flash = ['tipo' => 'success', 'texto' => 'Se o e-mail estiver cadastrado, você receberá a senha temporária e o link de confirmação.'];
+                $flash = ['tipo' => 'success', 'texto' => 'Se o e-mail estiver cadastrado, você receberá um link para definir a nova senha.'];
                 if ($ok) {
-                    @gravaLog(null, null, 'RECUPERA_MAIL', "Solicitou recuperação via e-mail: $email");
+                    @gravaLog(null, null, 'RECUP_MAIL', "Solicitou recuperação via e-mail: $email");
                 } else {
-                    app_log('[recupera::enviar_email] falha para ' . $email, 'AVISO');
+                    app_log('[recupera::enviar_email] sem envio para ' . $email, 'AVISO');
+                }
+            }
+        }
+
+        // -------- Modo 1b: nova senha a partir do link --------
+        if ($action === 'redefinir_link' && $tokenValido) {
+            $s1 = (string) ($_POST['senha']  ?? '');
+            $s2 = (string) ($_POST['senha2'] ?? '');
+            if (strlen($s1) < RECUPERA_SENHA_MIN_LEN) {
+                $flash = ['tipo' => 'danger', 'texto' => 'A senha deve ter no mínimo ' . RECUPERA_SENHA_MIN_LEN . ' caracteres.'];
+            } elseif ($s1 !== $s2) {
+                $flash = ['tipo' => 'danger', 'texto' => 'As senhas não conferem.'];
+            } else {
+                $alvo = recupera_redefinirSenha($codigo, $s1);
+                if ($alvo === null) {
+                    $flash = ['tipo' => 'danger', 'texto' => 'Não foi possível salvar a senha. Peça um novo link.'];
+                } else {
+                    @gravaLog(
+                        $alvo['tipo'] === 'usuario' ? $alvo['ID'] : null,
+                        $alvo['tipo'] === 'clube'   ? $alvo['ID'] : null,
+                        'RECUP_OK',
+                        'Senha redefinida via link'
+                    );
+                    header('Location: /cad/login.php?recuperado=1', true, 303);
+                    exit;
                 }
             }
         }
@@ -108,7 +124,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } elseif (!recupera_salvarSenhaUsuario((int) $idVal, $s1)) {
                     $flash = ['tipo' => 'danger', 'texto' => 'Não foi possível salvar a senha. Tente novamente.'];
                 } else {
-                    @gravaLog((int) $idVal, null, 'RECUPERA_CPF', 'Senha redefinida via CPF+dtNasc');
+                    @gravaLog((int) $idVal, null, 'RECUP_CPF', 'Senha redefinida via CPF+dtNasc');
                     unset($_SESSION['recupera_id_usuario'], $_SESSION['recupera_nome']);
                     header('Location: /cad/login.php?recuperado=1', true, 303);
                     exit;
@@ -128,16 +144,33 @@ $layCssExtra = ['layout_cad'];
 require_once __DIR__ . '/../lay/cabecalho.php';
 ?>
 
-<?php if ($tokenConfirmado !== null): ?>
+<?php if ($tokenValido): ?>
     <section class="card c-container c-container--sm">
-        <h1 class="u-mb-4">Senha redefinida</h1>
-        <p class="muted u-mt-0 u-mb-16">
-            A confirmação foi concluída. Use a senha temporária recebida por e-mail
-            para entrar no sistema — recomendamos alterá-la depois no perfil.
-        </p>
-        <p>
-            <a href="/cad/login.php" class="btn">Ir para o login</a>
-        </p>
+        <h1 class="u-mb-4">Definir nova senha</h1>
+
+        <?php if ($flash !== null): ?>
+            <div class="alert alert-<?= htmlspecialchars($flash['tipo'], ENT_QUOTES, 'UTF-8') ?>" role="alert">
+                <?= htmlspecialchars($flash['texto'], ENT_QUOTES, 'UTF-8') ?>
+            </div>
+        <?php endif; ?>
+
+        <form method="post">
+            <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>">
+            <input type="hidden" name="action" value="redefinir_link">
+
+            <div class="form-field">
+                <label for="link_senha">Nova senha *</label>
+                <input type="password" id="link_senha" name="senha" required minlength="6" autocomplete="new-password">
+            </div>
+            <div class="form-field">
+                <label for="link_senha2">Confirmar nova senha *</label>
+                <input type="password" id="link_senha2" name="senha2" required minlength="6" autocomplete="new-password">
+            </div>
+
+            <div class="u-mt-12">
+                <button type="submit" class="btn">Salvar nova senha</button>
+            </div>
+        </form>
     </section>
 
 <?php else: ?>
@@ -163,8 +196,7 @@ require_once __DIR__ . '/../lay/cabecalho.php';
     <h2 class="rec-titulo">📧 Recuperar via e-mail</h2>
     <p class="rec-desc">
         Informe o e-mail cadastrado (usuário ou clube). Você receberá
-        uma <strong>senha temporária de 8 dígitos</strong> e um link de
-        confirmação para validar a troca.
+        um <strong>link para definir uma nova senha</strong>.
     </p>
 
     <form method="post" novalidate>
@@ -179,7 +211,7 @@ require_once __DIR__ . '/../lay/cabecalho.php';
         </div>
 
         <div class="u-mt-12">
-            <button type="submit" class="btn">Enviar Senha Aleatória para Email</button>
+            <button type="submit" class="btn">Enviar link para o e-mail</button>
         </div>
     </form>
 </section>
