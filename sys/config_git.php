@@ -16,6 +16,8 @@ function inicia_sessao(): void {
     }
 }
 
+define('BASE_URL', 'https://suitable-deepskyblue-lapwing-41.hostingersite.com/');
+
 // ------------------------------------------------------------
 // Erros: nunca exibir detalhes ao usuário; registrar em /log
 // ------------------------------------------------------------
