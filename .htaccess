@@ -1,0 +1,62 @@
+# ============================================================
+# .htaccess — Segurança básica (raiz do site)
+# ============================================================
+
+# Bloqueia listagem de diretórios em todo o site (e subpastas)
+Options -Indexes
+
+# ------------------------------------------------------------
+# Bloqueia acesso HTTP direto a /sys 
+# (arquivos PHP continuam podendo ser incluídos via require/include,
+#  pois isso é acesso a arquivo no disco, não via HTTP)
+# ------------------------------------------------------------
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    RewriteRule ^sys(/.*)?$  - [F,L]
+    RewriteRule ^log(/.*)?$  - [F,L]
+
+    # ------------------------------------------------------------
+    # Força HTTPS — DESCOMENTE depois de confirmar que o SSL
+    # está ativo e o site funciona em https://
+    # ------------------------------------------------------------
+    # RewriteCond %{HTTPS} off
+    # RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# ------------------------------------------------------------
+# Bloqueia arquivos sensíveis por extensão
+# ------------------------------------------------------------
+<FilesMatch "\.(env|ini|log|sql|md|lock|bak|old|swp|tmp)$">
+    Require all denied
+</FilesMatch>
+
+# ------------------------------------------------------------
+# Bloqueia arquivos ocultos (.htaccess, .git, .env, ...)
+# ------------------------------------------------------------
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+# ------------------------------------------------------------
+# Bloqueia acesso HTTP a qualquer arquivo chamado config.php
+# (defesa extra — o bloqueio de pasta já cobre /sys)
+# ------------------------------------------------------------
+<FilesMatch "^config\.php$">
+    Require all denied
+</FilesMatch>
+
+# ------------------------------------------------------------
+# Cabeçalhos de segurança
+# ------------------------------------------------------------
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set X-XSS-Protection "1; mode=block"
+    # HSTS — habilite só depois que HTTPS estiver 100% funcionando:
+    # Header set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+</IfModule>
+
+# Esconde a assinatura do Apache (versão)
+ServerSignature Off

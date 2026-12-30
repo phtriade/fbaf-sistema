@@ -1,0 +1,1041 @@
+/* ============================================================
+   /lay/layout.css
+   Estilos base + componentes genéricos do site FBAF
+
+   Organizado por tipo gráfico:
+     1.  Variáveis (Custom Properties)
+     2.  Reset
+     3.  Tipografia base
+     4.  Estrutura de página
+     5.  Cabeçalho (inclui dropdown do menu público + botões)
+     6.  Rodapé
+     7.  Cartões
+     8.  Botões (.btn, .btn-grid, .lay-btn-acao)
+     9.  Badges (.lay-badge)
+    10.  Formulários
+    11.  Alertas
+    12.  Tabelas
+    13.  Títulos de seção (.lay-secao-titulo)
+    14.  Diálogos (.lay-dialogo + subcomponentes)
+    15.  Componentes reutilizáveis (.c-*)
+    16.  Utilitários atômicos (.u-*)
+
+   CSS específico de módulo:
+     /lay/layout_cad.css  (módulo /cad)
+     /lay/layout_evt.css  (módulo /evt — a fazer)
+     /lay/layout_fin.css  (módulo /fin — a fazer)
+     /lay/layout_adm.css  (módulo /adm — a fazer)
+   ============================================================ */
+
+
+/* ==========================================================================
+   1. VARIÁVEIS
+   ========================================================================== */
+:root {
+    --c-primary:        #1e3a5f;
+    --c-primary-dark:   #152a44;
+    --c-primary-light:  #2c5282;
+    --c-accent:         #d97706;
+    --c-accent-dark:    #b45309;
+
+    --c-bg:             #f5f6f8;
+    --c-surface:        #ffffff;
+    --c-border:         #e2e5ea;
+    --c-text:           #1f2933;
+    --c-text-muted:     #64748b;
+
+    --c-success:        #15803d;
+    --c-danger:         #b91c1c;
+    --c-warning:        #b45309;
+
+    --radius:           8px;
+    --radius-sm:        6px;
+    --shadow-sm:        0 1px 3px rgba(0, 0, 0, .06);
+    --shadow-md:        0 4px 12px rgba(0, 0, 0, .08);
+    --container-max:    1120px;
+}
+
+
+/* ==========================================================================
+   2. RESET
+   ========================================================================== */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html,
+body { height: 100%; }
+
+
+/* ==========================================================================
+   3. TIPOGRAFIA BASE
+   ========================================================================== */
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--c-text);
+    background: var(--c-bg);
+    -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--c-primary-light); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button { font: inherit; cursor: pointer; }
+
+h1 { font-size: 1.6rem;  margin: 0 0 12px; color: var(--c-primary); }
+h2 { font-size: 1.25rem; margin: 24px 0 10px; color: var(--c-primary); }
+h3 { font-size: 1.05rem; margin: 20px 0 8px; }
+p  { margin: 0 0 12px; }
+.muted { color: var(--c-text-muted); font-size: .9rem; }
+
+
+/* ==========================================================================
+   4. ESTRUTURA DE PÁGINA
+   ========================================================================== */
+.site-wrap {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.site-main {
+    flex: 1;
+    width: 100%;
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding: 28px 20px 48px;
+}
+
+
+/* ==========================================================================
+   5. CABEÇALHO
+   (Consolida layout.css base + layout_cabecalho.css — dropdown etc.)
+   ========================================================================== */
+.site-header {
+    background: var(--c-primary);
+    color: #fff;
+    box-shadow: var(--shadow-sm);
+    position: sticky;      /* era 'relative' no layout_cabecalho.css, o que quebrava sticky */
+    top: 0;
+    z-index: 50;
+}
+.site-header-inner {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+/* 5.1. Marca (logo + texto) */
+.site-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    text-decoration: none;
+}
+.site-brand:hover { text-decoration: none; }
+.site-brand-mark { font-size: 1.8rem; line-height: 1; }
+.site-brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+.site-brand-text strong { font-size: 1.1rem; letter-spacing: .5px; }
+.site-brand-text small {
+    font-size: .72rem;
+    color: rgba(255, 255, 255, .75);
+    letter-spacing: .3px;
+}
+
+/* 5.2. Nav "clássica" (telas com header interno) */
+.site-nav {
+    display: flex;
+    gap: 4px;
+    margin-left: auto;
+    flex-wrap: wrap;
+}
+.nav-item {
+    color: rgba(255, 255, 255, .85);
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    font-size: .92rem;
+    font-weight: 500;
+    transition: background .15s ease, color .15s ease;
+}
+.nav-item:hover {
+    background: rgba(255, 255, 255, .1);
+    color: #fff;
+    text-decoration: none;
+}
+.nav-item.active {
+    background: rgba(255, 255, 255, .18);
+    color: #fff;
+}
+
+/* 5.3. Nav pública (deslogado) — botões à direita */
+.site-nav-publico {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
+/* 5.4. Botão MENU (hambúrguer) */
+.menu-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, .10);
+    border: 1px solid rgba(255, 255, 255, .25);
+    color: #fff;
+    font-size: .92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s ease;
+}
+.menu-btn:hover { background: rgba(255, 255, 255, .18); }
+.menu-btn .hamb {
+    display: inline-block;
+    width: 18px;
+    height: 2px;
+    background: #fff;
+    position: relative;
+}
+.menu-btn .hamb::before,
+.menu-btn .hamb::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: 18px;
+    height: 2px;
+    background: #fff;
+}
+.menu-btn .hamb::before { top: -6px; }
+.menu-btn .hamb::after  { top: 6px; }
+
+/* 5.5. Botão ENTRAR (accent) */
+.entrar-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 18px;
+    border-radius: 6px;
+    background: #d97706;
+    border: 1px solid #b45309;
+    color: #fff;
+    font-size: .92rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background .15s ease;
+}
+.entrar-btn:hover { background: #b45309; text-decoration: none; }
+
+/* 5.6. Dropdown do menu público */
+.menu-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-top: 1px solid #e2e5ea;
+    border-bottom: 1px solid #e2e5ea;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .15);
+    padding: 8px 16px;
+    z-index: 100;
+    display: none;
+}
+.menu-dropdown.aberto { display: block; }
+.menu-dropdown-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px;
+}
+.menu-dropdown a {
+    display: block;
+    padding: 9px 12px;
+    border-radius: 6px;
+    color: #1e3a5f;
+    text-decoration: none;
+    font-size: .92rem;
+    font-weight: 500;
+    transition: background .15s ease;
+    white-space: nowrap;
+}
+.menu-dropdown a:hover { background: #f1f5f9; text-decoration: none; }
+.menu-dropdown a.active { background: #eff6ff; color: #1e40af; }
+
+/* 5.7. Botão SAIR / Configurar (logado) */
+.sair-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, .10);
+    border: 1px solid rgba(255, 255, 255, .25);
+    color: #fff;
+    font-size: .92rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background .15s ease;
+}
+.sair-btn:hover { background: rgba(255, 255, 255, .18); text-decoration: none; }
+
+/* 5.8. Cabeçalho — mobile */
+@media (max-width: 680px) {
+    .site-header-inner { padding: 12px 16px; gap: 12px; }
+    .site-nav { margin-left: 0; width: 100%; }
+
+    .menu-dropdown { padding: 8px 12px; }
+    .menu-dropdown-inner {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        gap: 2px;
+    }
+    .menu-dropdown a { padding: 12px 14px; font-size: 1rem; }
+}
+
+
+/* ==========================================================================
+   6. RODAPÉ
+   ========================================================================== */
+.site-footer {
+    background: var(--c-primary-dark);
+    color: rgba(255, 255, 255, .85);
+    margin-top: auto;
+}
+.site-footer-inner {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.site-footer small { color: rgba(255, 255, 255, .65); }
+
+
+/* ==========================================================================
+   7. CARTÕES
+   ========================================================================== */
+.card {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+}
+.card + .card { margin-top: 16px; }
+
+
+/* ==========================================================================
+   8. BOTÕES
+   ========================================================================== */
+
+/* 8.1. Botão base */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: var(--c-primary);
+    color: #fff;
+    font-size: .92rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background .15s ease;
+}
+.btn:hover { background: var(--c-primary-dark); text-decoration: none; }
+
+.btn-accent { background: var(--c-accent); }
+.btn-accent:hover { background: var(--c-accent-dark); }
+
+.btn-secondary { background: #e5e7eb; color: var(--c-text); }
+.btn-secondary:hover { background: #d1d5db; }
+
+.btn-danger { background: var(--c-danger); }
+.btn-danger:hover { background: #991b1b; }
+
+.btn-sm { padding: 6px 11px; font-size: .82rem; }
+
+/* 8.2. Grade 2×2 de botões grandes (home autenticada) */
+.btn-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px;
+    max-width: 560px;
+    margin: 20px auto 0;
+    padding: 0;
+    list-style: none;
+}
+.btn-grid .btn {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    gap: 8px;
+    padding: 28px 12px;
+    min-height: 120px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.2;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    transition: background .15s ease, transform .1s ease, box-shadow .15s ease;
+    white-space: normal;
+    word-break: break-word;
+}
+.btn-grid .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+    text-decoration: none;
+}
+.btn-grid .btn-icon {
+    font-size: 2rem;
+    line-height: 1;
+    display: block;
+}
+@supports not (display: grid) {
+    .btn-grid {
+        display: flex !important;
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+    .btn-grid .btn {
+        flex: 0 0 calc(50% - 7px);
+        max-width: calc(50% - 7px);
+    }
+}
+@media (max-width: 600px) {
+    .btn-grid { gap: 10px; max-width: 100%; }
+    .btn-grid .btn {
+        padding: 18px 6px;
+        min-height: 112px;
+        font-size: 1rem;
+        gap: 6px;
+    }
+    .btn-grid .btn-icon { font-size: 1.9rem; }
+}
+
+/* 8.3. Botão de ação inline em listas (inscrição, votação, link) */
+.lay-btn-acao-wrap { margin-top: 8px; }
+.lay-btn-acao {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: .85rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+    text-decoration: none;
+    cursor: pointer;
+}
+.lay-btn-acao--primario { background: #1e3a5f; color: #fff; }
+.lay-btn-acao--primario:hover { background: #152a44; text-decoration: none; }
+.lay-btn-acao--primario:disabled,
+.lay-btn-acao--primario.disabled { background: #e2e5ea; color: #94a3b8; cursor: not-allowed; }
+
+.lay-btn-acao--link { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+.lay-btn-acao--link:hover { background: #dbeafe; text-decoration: none; }
+
+.lay-btn-acao--ok { background: #dcfce7; color: #166534; border-color: #86efac; cursor: default; }
+.lay-btn-acao--erro { background: #fee2e2; color: #991b1b; border-color: #fecaca; cursor: default; }
+.lay-btn-acao--bloqueado { background: #fef3c7; color: #92400e; border-color: #fde68a; cursor: default; }
+
+.lay-btn-acao--voto { background: #b45309; color: #fff; }
+.lay-btn-acao--voto:hover { background: #92400e; text-decoration: none; }
+
+.lay-acao-texto {
+    display: inline-block;
+    font-size: .82rem;
+    color: #64748b;
+    font-style: italic;
+}
+
+
+/* ==========================================================================
+   9. BADGES (tipo, status, urgência, tag)
+   ========================================================================== */
+.lay-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: .72rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.lay-badge--upper { text-transform: uppercase; letter-spacing: .3px; }
+
+/* 9.1. Badges por tipo de evento/aviso */
+.lay-badge-competicao { background: #dbeafe; color: #1e40af; }
+.lay-badge-reuniao    { background: #ede9fe; color: #5b21b6; }
+.lay-badge-votacao    { background: #fef3c7; color: #92400e; }
+.lay-badge-curso      { background: #dcfce7; color: #166534; }
+.lay-badge-feriado    { background: #fee2e2; color: #991b1b; }
+.lay-badge-externo    { background: #f1f5f9; color: #475569; }
+
+/* 9.2. Badges por urgência */
+.lay-badge-urgente    { background: #fef2f2; color: #991b1b; }
+.lay-badge-importante { background: #fffbeb; color: #92400e; }
+.lay-badge-noticia    { background: #eff6ff; color: #1e40af; }
+
+/* 9.3. Badges por status de pagamento */
+.lay-badge-pending    { background: #fef3c7; color: #92400e; }
+.lay-badge-received   { background: #dcfce7; color: #166534; }
+.lay-badge-overdue    { background: #fee2e2; color: #991b1b; }
+.lay-badge-deleted    { background: #f1f5f9; color: #475569; }
+.lay-badge-refunded   { background: #ede9fe; color: #5b21b6; }
+.lay-badge-confirmed  { background: #dbeafe; color: #1e40af; }
+
+/* 9.4. Tag de sucesso */
+.lay-badge-tag {
+    display: inline-block;
+    font-size: .82rem;
+    color: #065f46;
+    background: #d1fae5;
+    border: 1px solid #86efac;
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+
+/* ==========================================================================
+   10. FORMULÁRIOS
+   ========================================================================== */
+.form-field { margin-bottom: 14px; }
+.form-field label {
+    display: block;
+    font-size: .85rem;
+    font-weight: 600;
+    color: var(--c-text);
+    margin-bottom: 5px;
+}
+.form-field input,
+.form-field select,
+.form-field textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-sm);
+    font-size: .95rem;
+    background: #fff;
+    color: var(--c-text);
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+    outline: 0;
+    border-color: var(--c-primary-light);
+    box-shadow: 0 0 0 3px rgba(44, 82, 130, .15);
+}
+
+
+/* ==========================================================================
+   11. ALERTAS
+   ========================================================================== */
+.alert {
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid;
+    font-size: .92rem;
+    margin-bottom: 14px;
+}
+.alert-success { background: #f0fdf4; border-color: #bbf7d0; color: var(--c-success); }
+.alert-danger  { background: #fef2f2; border-color: #fecaca; color: var(--c-danger); }
+.alert-warning { background: #fffbeb; border-color: #fde68a; color: var(--c-warning); }
+
+
+/* ==========================================================================
+   12. TABELAS
+   ========================================================================== */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+}
+.table th,
+.table td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--c-border);
+    font-size: .9rem;
+}
+.table th {
+    background: #f8fafc;
+    color: var(--c-text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: .72rem;
+    letter-spacing: .5px;
+}
+.table tr:last-child td { border-bottom: 0; }
+.table tbody tr:hover { background: #f8fafc; }
+
+
+/* ==========================================================================
+   13. TÍTULOS DE SEÇÃO (dentro de cards)
+   ========================================================================== */
+.lay-secao-titulo {
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e2e5ea;
+    color: #1e3a5f;
+    font-size: 1.1rem;
+}
+
+
+/* ==========================================================================
+   14. DIÁLOGOS
+   ========================================================================== */
+
+/* 14.1. Shell base */
+.lay-dialogo {
+    border: none;
+    border-radius: 8px;
+    padding: 20px;
+    max-width: 580px;
+    width: calc(100% - 32px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .2);
+}
+.lay-dialogo::backdrop { background: rgba(0, 0, 0, .5); }
+.lay-dialogo h2 { margin-top: 0; }
+.lay-dialogo--sm { max-width: 480px; }
+
+/* 14.2. Ações do diálogo (rodapé de botões) */
+.lay-dialogo-acoes {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 16px;
+}
+
+/* 14.3. Caixa de valor (base / desconto / final) */
+.lay-dialogo-valor-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e5ea;
+    border-radius: 8px;
+}
+.lay-dialogo-valor-linha {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: .9rem;
+    margin-bottom: 4px;
+}
+.lay-dialogo-valor-linha:last-child { margin-bottom: 0; }
+.lay-dialogo-valor-final {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #1e3a5f;
+    border-top: 1px solid #e2e5ea;
+    padding-top: 8px;
+    margin-top: 8px;
+}
+
+/* 14.4. Seletor de método de pagamento (3 cards verticais com ícone) */
+.lay-dialogo-metodo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 6px;
+}
+@media (max-width: 480px) {
+    .lay-dialogo-metodo-grid { grid-template-columns: 1fr; }
+}
+.lay-dialogo-metodo-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 10px;
+    border: 1px solid #e2e5ea;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    font-size: .92rem;
+    font-weight: 600;
+    color: #1e3a5f;
+    position: relative;
+}
+.lay-dialogo-metodo-card:hover { background: #f1f5f9; }
+.lay-dialogo-metodo-card input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+.lay-dialogo-metodo-card.selected {
+    border-color: #1e3a5f;
+    background: #eff6ff;
+    box-shadow: 0 0 0 2px rgba(30, 58, 95, .15);
+}
+.lay-dialogo-metodo-card .icone { font-size: 1.6rem; line-height: 1; }
+
+/* 14.5. Seletor de tipo (2 cards inline, texto centralizado) */
+.lay-dialogo-tipo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 6px;
+}
+@media (max-width: 480px) {
+    .lay-dialogo-tipo-grid { grid-template-columns: 1fr; }
+}
+.lay-dialogo-tipo-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    border: 1px solid #e2e5ea;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: .95rem;
+    color: #1e3a5f;
+    text-align: center;
+    line-height: 1.25;
+    position: relative;
+}
+.lay-dialogo-tipo-option:hover { background: #f8fafc; }
+.lay-dialogo-tipo-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+.lay-dialogo-tipo-option.selected {
+    border-color: #1e3a5f;
+    background: #eff6ff;
+    box-shadow: 0 0 0 2px rgba(30, 58, 95, .15);
+}
+.lay-dialogo-tipo-option.disabled {
+    opacity: .5;
+    cursor: not-allowed;
+    background: #f8fafc;
+}
+.lay-dialogo-tipo-option sup {
+    color: #b45309;
+    font-weight: 700;
+    margin-left: 2px;
+}
+
+/* 14.6. Grid de campos do cartão de crédito */
+.lay-dialogo-cc-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.lay-dialogo-cc-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 600px) {
+    .lay-dialogo-cc-grid-3,
+    .lay-dialogo-cc-grid-2 { grid-template-columns: 1fr; }
+}
+
+/* 14.7. Aviso dentro do diálogo (sandbox, etc.) */
+.lay-dialogo-cc-aviso {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e40af;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: .82rem;
+    margin-bottom: 12px;
+}
+.lay-dialogo-cc-aviso code {
+    background: #dbeafe;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: .85em;
+}
+
+/* 14.8. Notas de rodapé (¹ Competidor / ² Filiado) */
+.lay-dialogo-nota-rodape {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #e2e5ea;
+    font-size: .78rem;
+    color: #64748b;
+    line-height: 1.55;
+}
+.lay-dialogo-nota-rodape p { margin: 0 0 6px; }
+.lay-dialogo-nota-rodape p:last-child { margin-bottom: 0; }
+.lay-dialogo-nota-rodape sup { color: #b45309; font-weight: 700; margin-right: 2px; }
+
+/* 14.9. Aviso semântico genérico dentro de diálogo */
+.lay-dialogo-aviso {
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: .88rem;
+    margin-bottom: 12px;
+}
+.lay-dialogo-aviso.ok   { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+.lay-dialogo-aviso.err  { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+.lay-dialogo-aviso.warn { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+
+
+/* ==========================================================================
+   15. COMPONENTES REUTILIZÁVEIS (.c-*)
+   Componentes que NÃO têm equivalente em .lay-* — novos, para uso geral.
+   ========================================================================== */
+
+/* 15.1. Cabeçalho de página (título + subtítulo + ações) */
+.c-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+.c-page-header__main { flex: 1; min-width: 200px; }
+.c-page-header__title { margin-bottom: 4px; }
+.c-page-header__subtitle { margin: 0; }
+.c-page-header__actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* 15.2. Barra de ações (linha de botões) */
+.c-action-bar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+.c-action-bar--tight { gap: 8px; }
+
+/* 15.3. Container centralizado */
+.c-container {
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+}
+.c-container--xs     { max-width: 460px; }
+.c-container--sm     { max-width: 560px; }
+.c-container--md     { max-width: 600px; }
+.c-container--lg     { max-width: 640px; }
+.c-container--xl     { max-width: 720px; }
+.c-container--2xl    { max-width: 900px; }
+.c-container--center { text-align: center; }
+
+/* 15.4. Grid de formulário (campos em 2 ou 3 colunas) */
+.c-form-grid { display: grid; gap: 12px; }
+.c-form-grid--2 { grid-template-columns: 1fr 1fr; }
+.c-form-grid--3 { grid-template-columns: 1fr 1fr 1fr; }
+.c-form-grid--gap-16 { gap: 16px; }
+.c-form-grid--gap-10 { gap: 10px; }
+@media (max-width: 640px) {
+    .c-form-grid--2,
+    .c-form-grid--3 { grid-template-columns: 1fr; }
+}
+
+/* 15.5. Campo de formulário (rótulo + dica) */
+.c-field { display: flex; flex-direction: column; gap: 4px; }
+.c-field__label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+.c-field__hint {
+    font-size: 0.78rem;
+    margin: 4px 0 0;
+    color: #64748b;
+}
+
+/* 15.6. Dicas / textos auxiliares */
+.c-hint { font-size: 0.78rem; margin: 4px 0 0; color: #64748b; }
+.c-hint--md { font-size: 0.85rem; margin-top: 0; }
+
+/* 15.7. Info box (aviso azul claro) */
+.c-info-box {
+    margin: 0 0 8px;
+    padding: 8px 12px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    font-weight: 600;
+    color: #1e3a5f;
+    font-size: 0.9rem;
+}
+
+/* 15.8. Ações em tabela (coluna à direita) */
+.c-table-actions { text-align: right; white-space: nowrap; }
+
+/* 15.9. Upload de foto/logo (input escondido + preview) */
+.c-upload-row {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 6px;
+}
+
+/* 15.10. Linha de checkbox/radio com label */
+.c-checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: normal;
+    cursor: pointer;
+}
+
+/* 15.11. Ações de formulário (linha de submit + cancelar) */
+.c-form-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+}
+
+
+/* ==========================================================================
+   16. UTILITÁRIOS ATÔMICOS (.u-*)
+   ========================================================================== */
+
+/* 16.1. Flexbox */
+.u-flex { display: flex; }
+.u-inline-flex { display: inline-flex; }
+.u-flex-col { flex-direction: column; }
+.u-flex-wrap { flex-wrap: wrap; }
+.u-flex-between { justify-content: space-between; }
+.u-flex-end { justify-content: flex-end; }
+.u-flex-center { justify-content: center; }
+.u-flex-align-start { align-items: flex-start; }
+.u-flex-align-center { align-items: center; }
+.u-flex-align-end { align-items: flex-end; }
+.u-flex-1 { flex: 1; }
+.u-flex-2 { flex: 2; }
+.u-min-w-200 { min-width: 200px; }
+.u-min-w-220 { min-width: 220px; }
+
+/* 16.2. Gaps */
+.u-gap-4  { gap: 4px; }
+.u-gap-6  { gap: 6px; }
+.u-gap-8  { gap: 8px; }
+.u-gap-10 { gap: 10px; }
+.u-gap-12 { gap: 12px; }
+.u-gap-14 { gap: 14px; }
+.u-gap-16 { gap: 16px; }
+
+/* 16.3. Margens top */
+.u-mt-0  { margin-top: 0; }
+.u-mt-4  { margin-top: 4px; }
+.u-mt-6  { margin-top: 6px; }
+.u-mt-8  { margin-top: 8px; }
+.u-mt-10 { margin-top: 10px; }
+.u-mt-12 { margin-top: 12px; }
+.u-mt-14 { margin-top: 14px; }
+.u-mt-16 { margin-top: 16px; }
+.u-mt-18 { margin-top: 18px; }
+.u-mt-20 { margin-top: 20px; }
+.u-mt-24 { margin-top: 24px; }
+
+/* 16.4. Margens bottom */
+.u-mb-0  { margin-bottom: 0; }
+.u-mb-4  { margin-bottom: 4px; }
+.u-mb-6  { margin-bottom: 6px; }
+.u-mb-8  { margin-bottom: 8px; }
+.u-mb-10 { margin-bottom: 10px; }
+.u-mb-12 { margin-bottom: 12px; }
+.u-mb-14 { margin-bottom: 14px; }
+.u-mb-16 { margin-bottom: 16px; }
+
+/* 16.5. Reset de margem */
+.u-m-0 { margin: 0; }
+
+/* 16.6. Padding */
+.u-p-10 { padding: 10px; }
+.u-p-12 { padding: 12px; }
+.u-p-16 { padding: 16px; }
+.u-p-20 { padding: 20px; }
+
+/* 16.7. Texto */
+.u-text-left   { text-align: left; }
+.u-text-center { text-align: center; }
+.u-text-right  { text-align: right; }
+.u-nowrap      { white-space: nowrap; }
+
+/* 16.8. Tamanhos de fonte */
+.u-fs-xxs  { font-size: 0.75rem; }
+.u-fs-xs   { font-size: 0.78rem; }
+.u-fs-sm   { font-size: 0.80rem; }
+.u-fs-sm2  { font-size: 0.82rem; }
+.u-fs-md   { font-size: 0.85rem; }
+.u-fs-base { font-size: 0.90rem; }
+.u-fs-lg   { font-size: 1rem; }
+
+/* 16.9. Peso */
+.u-fw-normal { font-weight: 400; }
+.u-fw-600    { font-weight: 600; }
+
+/* 16.10. Visibilidade */
+.u-hidden { display: none !important; }
+.u-inline { display: inline; }
+
+/* 16.11. Larguras fixas (colunas de tabela) */
+.u-w-60  { width: 60px; }
+.u-w-80  { width: 80px; }
+.u-w-90  { width: 90px; }
+.u-w-100 { width: 100px; }
+.u-w-110 { width: 110px; }
+.u-w-120 { width: 120px; }
+.u-w-130 { width: 130px; }
+.u-w-140 { width: 140px; }
+.u-w-160 { width: 160px; }
+.u-w-180 { width: 180px; }
+.u-w-200 { width: 200px; }
+.u-w-220 { width: 220px; }
+.u-w-230 { width: 230px; }
+.u-w-260 { width: 260px; }
+.u-w-340 { width: 340px; }
+.u-w-360 { width: 360px; }
+
+/* 16.12. Cores de texto semânticas */
+.u-color-muted   { color: #64748b; }
+.u-color-warn    { color: #92400e; }
+.u-color-warning { color: #b45309; }
+.u-color-danger  { color: #b91c1c; }
+
+/* 16.13. Cursor */
+.u-cursor-pointer { cursor: pointer; }
+
+/* 16.14. ??? */
+.u-ml-6 { margin-left: 6px; }
+
+
+/* ==========================================================================
+   17. RESPONSIVO BASE
+   ========================================================================== */
+@media (max-width: 680px) {
+    .site-main { padding: 20px 16px 36px; }
+    .site-footer-inner {
+        padding: 16px;
+        text-align: center;
+        justify-content: center;
+    }
+}
+
+

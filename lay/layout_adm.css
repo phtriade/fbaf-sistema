@@ -1,0 +1,63 @@
+/* ==========================================================================
+   /lay/layout_adm.css — Estilos específicos do módulo /adm
+
+   Complementa /lay/layout.css (classes base: .card, .table, .btn,
+   .c-page-header, .c-form-grid, .c-hint, .u-*, .lay-secao-titulo).
+
+   Prefixo .log-* para o subdomínio "log" (adm_log.php).
+   Prefixo .adm-*  reservado para o que for comum ao módulo.
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. LOG — GRID DE FILTROS
+   Usado em adm_log.php
+   ========================================================================== */
+.log-filtros-campos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+}
+.log-filtros-campos .form-field { margin-bottom: 0; }
+
+.log-filtros-acoes {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #f1f5f9;
+}
+
+
+/* ==========================================================================
+   2. LOG — BADGE DE TIPO
+   ========================================================================== */
+.log-tipo-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: .72rem;
+    font-weight: 700;
+    background: #eef2f7;
+    color: #334155;
+    white-space: nowrap;
+}
+
+
+/* ==========================================================================
+   3. LOG — CÉLULA DE DESCRIÇÃO
+   ========================================================================== */
+.log-desc {
+    max-width: 520px;
+    word-break: break-word;
+}
+
+
+/* ==========================================================================
+   4. LOG — DATA (tabular, sem quebra)
+   ========================================================================== */
+.log-dt {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}

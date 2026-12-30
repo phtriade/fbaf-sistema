@@ -1,0 +1,739 @@
+/* ==========================================================================
+   /lay/layout_fin.css — Estilos específicos do módulo /fin
+
+   Complementa /lay/layout.css (classes base: .card, .table, .btn,
+   .c-page-header, .form-field, .u-*, .lay-secao-titulo).
+
+   Prefixos:
+     .fin-*  → comum ao módulo /fin
+     .prev-* → subdomínio "previsão x realizado" (painel.php e correlatos)
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. MENU DO MÓDULO (abas)
+   Usado em fin_render_menu() → todas as páginas /fin
+   ========================================================================== */
+.fin-menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-bottom: 1px solid #e2e5ea;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+}
+.fin-menu-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: .9rem;
+    font-weight: 500;
+    color: #1e3a5f;
+    text-decoration: none;
+    transition: background .15s ease, color .15s ease;
+}
+.fin-menu-item:hover { background: #f1f5f9; text-decoration: none; }
+.fin-menu-item.active { background: #1e3a5f; color: #fff; }
+.fin-menu-icone { font-size: 1.1rem; line-height: 1; }
+
+
+/* ==========================================================================
+   2. INDICADORES DO PAINEL
+   ========================================================================== */
+.fin-indicadores {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 16px 0;
+}
+@media (max-width: 700px) {
+    .fin-indicadores { grid-template-columns: 1fr; }
+}
+.fin-ind-card {
+    border: 1px solid #e2e5ea;
+    border-radius: 8px;
+    padding: 16px;
+    background: #f8fafc;
+}
+.fin-ind-label {
+    font-size: .78rem;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    font-weight: 600;
+}
+.fin-ind-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1e3a5f;
+    margin: 6px 0 4px;
+}
+.fin-ind-value.fin-pos { color: #15803d; }
+.fin-ind-value.fin-neg { color: #b91c1c; }
+.fin-ind-sub { font-size: .78rem; color: #64748b; }
+
+
+/* ==========================================================================
+   3. GRÁFICOS (wrapper + canvas)
+   ========================================================================== */
+.fin-grafico-wrap {
+    border: 1px solid #e2e5ea;
+    border-radius: 8px;
+    padding: 16px;
+    background: #fff;
+    margin-top: 16px;
+}
+.fin-grafico-canvas {
+    position: relative;
+    height: 320px;
+}
+
+
+/* ==========================================================================
+   4. ORÇAMENTO + AVISO
+   ========================================================================== */
+.fin-orcamento { margin-top: 16px; }
+.fin-aviso {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #b45309;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: .88rem;
+    margin-bottom: 12px;
+}
+
+
+/* ==========================================================================
+   5. SELECT DE ANO (inline no header do painel)
+   ========================================================================== */
+.fin-ano-select {
+    padding: 6px 10px;
+    border: 1px solid #e2e5ea;
+    border-radius: 6px;
+    background: #fff;
+    font-size: .92rem;
+    min-width: 120px;
+}
+
+
+/* ==========================================================================
+   6. PREVISÃO x REALIZADO (painel.php)
+   ========================================================================== */
+.prev-graficos-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 12px;
+}
+@media (max-width: 900px) {
+    .prev-graficos-wrap { grid-template-columns: 1fr; }
+}
+.prev-grafico-box {
+    border: 1px solid #e2e5ea;
+    border-radius: 8px;
+    padding: 14px;
+    background: #fff;
+}
+.prev-grafico-titulo {
+    margin: 0 0 10px;
+    font-size: .92rem;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 6px;
+    display: inline-block;
+}
+.prev-grafico-entrada .prev-grafico-titulo { background: #dcfce7; color: #166534; }
+.prev-grafico-despesa .prev-grafico-titulo { background: #fee2e2; color: #991b1b; }
+.prev-grafico-canvas { position: relative; height: 340px; }
+.prev-grafico-vazio {
+    padding: 40px 12px;
+    text-align: center;
+    color: #64748b;
+    font-size: .88rem;
+}
+.prev-legenda-erro {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #f1f5f9;
+    font-size: .78rem;
+    color: #475569;
+}
+.prev-legenda-erro .swatch {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    margin-right: 6px;
+    vertical-align: middle;
+}
+.prev-resumo {
+    margin: 0 0 10px;
+    font-size: .82rem;
+    color: #475569;
+}
+
+/* ==========================================================================
+   7. BALANÇO — ABAS (Baixar / Gerar Relatório / Fechar)
+   ========================================================================== */
+.bal-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+.bal-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 1px solid #e2e5ea;
+    background: #fff;
+    color: #1e3a5f;
+    font-weight: 600;
+    font-size: .92rem;
+    text-decoration: none;
+}
+.bal-tab:hover { background: #f1f5f9; text-decoration: none; }
+.bal-tab.active { background: #1e3a5f; color: #fff; border-color: #1e3a5f; }
+
+
+/* ==========================================================================
+   8. BALANÇO — LISTA DE PDFs FECHADOS (aba "Baixar")
+   ========================================================================== */
+.bal-lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+}
+.bal-lista-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid #e2e5ea;
+    border-radius: 8px;
+    padding: 14px;
+    background: #f8fafc;
+}
+.bal-lista-item strong { font-size: 1rem; }
+
+
+/* ==========================================================================
+   9. BALANÇO — BLOCOS ATIVO / PASSIVO
+   ========================================================================== */
+.bal-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 16px;
+}
+@media (max-width: 900px) {
+    .bal-wrap { grid-template-columns: 1fr; }
+}
+.bal-bloco {
+    border: 1px solid #e2e5ea;
+    border-radius: 8px;
+    background: #fff;
+    overflow: hidden;
+}
+.bal-bloco-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    background: #eaf0f7;
+    border-bottom: 1px solid #e2e5ea;
+    font-weight: 700;
+    color: #1e3a5f;
+}
+.bal-bloco-head .valor {
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+}
+.bal-divisao {
+    padding: 10px 14px 4px;
+    background: #f8fafc;
+    border-top: 1px solid #eef2f7;
+    font-weight: 700;
+    font-size: .85rem;
+    letter-spacing: .3px;
+    text-transform: uppercase;
+    color: #475569;
+}
+.bal-cat {
+    padding: 10px 14px 4px;
+    font-weight: 700;
+    font-size: .9rem;
+    color: #1f2933;
+    display: flex;
+    justify-content: space-between;
+}
+.bal-cat .valor {
+    font-variant-numeric: tabular-nums;
+    color: #334155;
+}
+.bal-itens { padding: 0 14px 6px 30px; }
+.bal-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    border-bottom: 1px dashed #f1f5f9;
+    font-size: .88rem;
+    color: #334155;
+}
+.bal-item:last-child { border-bottom: 0; }
+.bal-item .valor { font-variant-numeric: tabular-nums; }
+
+
+/* ==========================================================================
+   10. BALANÇO — BANNER DE SALDO (consistente / inconsistente)
+   ========================================================================== */
+.bal-saldo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    margin-top: 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    flex-wrap: wrap;
+}
+.bal-saldo.ok {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+}
+.bal-saldo.err {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+}
+
+
+/* ==========================================================================
+   11. BALANÇO — TABELA FECHAR / REABRIR ANO
+   ========================================================================== */
+.bal-fechar-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+}
+.bal-fechar-table th,
+.bal-fechar-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #eef2f7;
+    text-align: left;
+}
+.bal-fechar-table thead th {
+    background: #f8fafc;
+    color: #64748b;
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+.bal-estado {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: .72rem;
+    font-weight: 700;
+}
+.bal-estado.aberto  { background: #dcfce7; color: #166534; }
+.bal-estado.fechado { background: #fee2e2; color: #991b1b; }
+
+
+/* ==========================================================================
+   12. BADGES FINANCEIRAS (sentido / circulante / bloco)
+   Complementam .lay-badge (base) — cores específicas do módulo.
+   ========================================================================== */
+.fin-badge-entrada        { background:#dcfce7; color:#166534; }
+.fin-badge-despesa        { background:#fee2e2; color:#991b1b; }
+.fin-badge-circulante     { background:#dbeafe; color:#1e40af; }
+.fin-badge-nao-circulante { background:#f1f5f9; color:#475569; }
+.fin-badge-ativo          { background:#e0f2fe; color:#075985; }
+.fin-badge-passivo        { background:#f3e8ff; color:#6b21a8; }
+
+
+/* ==========================================================================
+   13. CATEGORIA — AÇÕES NA TABELA
+   ========================================================================== */
+.fin-acoes-btns { display:inline-flex; gap:4px; justify-content:flex-end; }
+.fin-btn-icon {
+    display:inline-flex; align-items:center; gap:4px; padding:4px 8px;
+    font-size:.78rem; border-radius:4px; border:1px solid #e2e5ea;
+    background:#fff; color:#1e3a5f; cursor:pointer; text-decoration:none;
+}
+.fin-btn-icon:hover { background:#f1f5f9; text-decoration:none; }
+.fin-btn-icon.danger { color:#b91c1c; border-color:#fecaca; }
+.fin-btn-icon.danger:hover { background:#fef2f2; }
+
+
+/* ==========================================================================
+   14. REGIME DE CUSTAS — TABELA EDITÁVEL
+   ========================================================================== */
+.custas-header {
+    display:flex; justify-content:space-between; align-items:flex-start;
+    gap:12px; flex-wrap:wrap;
+}
+.custas-toolbar {
+    display:flex; justify-content:space-between; align-items:center;
+    gap:12px; flex-wrap:wrap; padding-bottom:14px; margin-bottom:16px;
+    border-bottom:1px solid #e2e5ea;
+}
+.custas-toolbar-left,
+.custas-toolbar-right { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.custas-table-wrap { overflow-x:auto; }
+
+table.custas-table {
+    width:100%; border-collapse:collapse; background:#fff;
+    border:1px solid #e2e5ea; border-radius:8px; overflow:hidden;
+    box-shadow:0 1px 3px rgba(0,0,0,.06); min-width:780px;
+}
+table.custas-table th,
+table.custas-table td {
+    padding:8px 6px; border-bottom:1px solid #eef2f7; font-size:.85rem;
+    vertical-align:middle; text-align:center;
+}
+table.custas-table thead th {
+    background:#f8fafc; color:#64748b; font-size:.68rem; font-weight:600;
+    letter-spacing:.3px; text-transform:uppercase; line-height:1.15;
+}
+table.custas-table tr:last-child td { border-bottom:0; }
+table.custas-table td.item-col { font-weight:600; text-align:left; min-width:140px; max-width:220px; }
+table.custas-table td.num { text-align:right; white-space:nowrap; width:110px; }
+table.custas-table td.pct { width:46px; }
+table.custas-table td.acao { width:52px; text-align:right; }
+
+table.custas-table input[type="text"] {
+    width:100%; padding:5px 6px; border:1px solid #e2e5ea; border-radius:4px;
+    font-size:.85rem; background:#fff; color:#1f2933; text-align:right; box-sizing:border-box;
+}
+table.custas-table input[type="text"]:focus {
+    outline:0; border-color:#2c5282; box-shadow:0 0 0 3px rgba(44,82,130,.15);
+}
+table.custas-table td.pct input[type="text"] {
+    text-align:center; padding:5px 2px; font-size:.8rem;
+}
+.th-help {
+    display:block; font-size:.6rem; color:#94a3b8; font-weight:400;
+    letter-spacing:0; text-transform:none; margin-top:1px;
+}
+
+
+/* ==========================================================================
+   15. MOVIMENTAÇÃO — TOTAL DO FILTRO
+   ========================================================================== */
+.fin-total-0   { color: #1f2933; }
+.fin-total-pos { color: #1e40af; }
+.fin-total-neg { color: #b91c1c; }
+.fin-total-bar {
+    display:flex; justify-content:space-between; align-items:center;
+    gap:12px; padding:12px 16px; margin-bottom:12px;
+    background:#f8fafc; border:1px solid #e2e5ea; border-radius:8px; flex-wrap:wrap;
+}
+.fin-total-label {
+    font-size:.78rem; text-transform:uppercase; letter-spacing:.5px;
+    color:#64748b; font-weight:600;
+}
+.fin-total-value { font-size:1.5rem; font-weight:700; }
+
+
+/* ==========================================================================
+   16. MOVIMENTAÇÃO — FILTROS
+   ========================================================================== */
+.fin-filtros-campos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+}
+.fin-filtros-campos .form-field { margin-bottom: 0; }
+.fin-filtros-acoes {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #f1f5f9;
+}
+
+
+/* ==========================================================================
+   17. MOVIMENTAÇÃO — CSV PREVIEW
+   ========================================================================== */
+.csv-preview-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 12px;
+}
+@media (max-width: 900px) {
+    .csv-preview-wrap { grid-template-columns: 1fr; }
+}
+.csv-preview-box { border:1px solid #e2e5ea; border-radius:8px; overflow:hidden; }
+.csv-preview-box header {
+    padding: 10px 14px; font-weight:600; font-size:.92rem;
+}
+.csv-preview-box.valid header   { background:#f0fdf4; color:#166534; }
+.csv-preview-box.invalid header { background:#fef2f2; color:#991b1b; }
+.csv-preview-scroll { max-height:360px; overflow-y:auto; }
+.csv-preview-table { width:100%; border-collapse:collapse; font-size:.82rem; }
+.csv-preview-table th,
+.csv-preview-table td {
+    padding: 6px 8px; text-align:left; border-bottom:1px solid #f1f5f9;
+}
+.csv-preview-table th {
+    background:#f8fafc; font-weight:600; position:sticky; top:0;
+}
+
+
+/* ==========================================================================
+   18. MOVIMENTAÇÃO — VALOR COLORIDO (substitui style="color:…")
+   ========================================================================== */
+.fin-valor-pos { color: #166534; }
+.fin-valor-neg { color: #991b1b; }
+
+
+/* ==========================================================================
+   19. BOTÃO-ÍCONE — variante WARN (usada em Contestar)
+   ========================================================================== */
+.fin-btn-icon.warn        { color:#b45309; border-color:#fde68a; }
+.fin-btn-icon.warn:hover  { background:#fffbeb; }
+
+
+/* ==========================================================================
+   20. SUBMENU (auditoria + conferência + cálculo)
+   ========================================================================== */
+.fin-submenu {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #e2e5ea;
+}
+.fin-submenu .form-field { margin-bottom: 0; }
+.fin-submenu .spacer { flex: 1; }
+
+
+/* ==========================================================================
+   21. BLOCO — cabeçalho + bordas semânticas
+   ========================================================================== */
+.fin-bloco-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e2e5ea;
+}
+.fin-bloco-head .fin-bloco-titulo { margin: 0; padding: 0; border: 0; }
+.fin-bloco-head-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.fin-bloco-titulo {
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e2e5ea;
+    color: #1e3a5f;
+    font-size: 1.05rem;
+}
+.fin-bloco-titulo .cont {
+    font-size: .82rem; font-weight: normal; color: #64748b; margin-left: 6px;
+}
+
+.fin-bloco-livre   { border-left: 3px solid #16a34a; }
+.fin-bloco-pend    { border-left: 3px solid #d97706; }
+.fin-bloco-aguard  { border-left: 3px solid #2563eb; }
+.fin-bloco-reprov  { border-left: 3px solid #b91c1c; }
+.fin-bloco-vinc    { border-left: 3px solid #16a34a; }
+.fin-bloco-lanc    { border-left: 3px solid #2563eb; }
+.fin-bloco-hist    { border-left: 3px solid #64748b; }
+
+
+/* ==========================================================================
+   22. STATUS BADGES (fin_pat_auditoria.status) — base = .lay-badge
+   Unificado: auditoria + prestação usam esta mesma família.
+   ========================================================================== */
+.fin-status-pendente   { background: #fef3c7; color: #92400e; }
+.fin-status-adiado     { background: #e0f2fe; color: #075985; }
+.fin-status-aguardando { background: #dbeafe; color: #1e40af; }
+.fin-status-aprovado   { background: #dcfce7; color: #166534; }
+.fin-status-reprovado  { background: #fee2e2; color: #991b1b; }
+.fin-status-vencido    { background: #f3e8ff; color: #6b21a8; }
+
+
+/* ==========================================================================
+   23. TAGS (conferência, cálculo)
+   ========================================================================== */
+.fin-tag-vinculado {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: .72rem;
+    font-weight: 700;
+    background: #eff6ff;
+    color: #1e40af;
+    margin-left: 6px;
+}
+.fin-tag-ok,
+.fin-tag-pend {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: .72rem;
+    font-weight: 700;
+    margin-left: 6px;
+}
+.fin-tag-ok   { background: #dcfce7; color: #166534; }
+.fin-tag-pend { background: #fef3c7; color: #92400e; }
+
+
+/* ==========================================================================
+   24. BOTÃO-ÍCONE — variantes complementares (.ok, .primary)
+   Complementa .fin-btn-icon (seção 13), .warn (19), .danger (13)
+   ========================================================================== */
+.fin-btn-icon.ok        { color: #166534; border-color: #bbf7d0; background: #f0fdf4; }
+.fin-btn-icon.ok:hover  { background: #dcfce7; }
+.fin-btn-icon.primary   { color: #1e40af; border-color: #bfdbfe; background: #eff6ff; }
+.fin-btn-icon.primary:hover { background: #dbeafe; }
+
+
+/* ==========================================================================
+   25. THUMBS (arquivos + prestação)
+   ========================================================================== */
+.fin-thumb {
+    width: 30px; height: 30px;
+    object-fit: cover;
+    border: 1px solid #e2e5ea;
+    border-radius: 4px;
+    background: #fff;
+    vertical-align: middle;
+}
+.fin-thumb-vazio {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px;
+    font-size: 1.1rem; line-height: 1; color: #94a3b8;
+    vertical-align: middle;
+}
+.fin-td-thumb { width: 60px; white-space: nowrap; }
+
+.fin-badge-nf {
+    display: inline-block;
+    margin-left: 4px;
+    font-size: 1rem;
+    vertical-align: middle;
+    cursor: help;
+}
+
+
+/* ==========================================================================
+   26. DIÁLOGO — galeria de thumbs (arquivos + prestação)
+   ========================================================================== */
+.fin-dialog-thumbs {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #e2e5ea;
+}
+.fin-dialog-thumb {
+    width: 72px; height: 72px;
+    border: 1px solid #e2e5ea;
+    border-radius: 6px;
+    background: #fff;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform .1s ease, box-shadow .15s ease;
+}
+.fin-dialog-thumb--clickable { cursor: zoom-in; }
+.fin-dialog-thumb--clickable:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0,0,0,.12);
+}
+.fin-dialog-thumb img {
+    max-width: 100%; max-height: 100%;
+    object-fit: contain; display: block;
+}
+.fin-dialog-thumb-slot {
+    font-size: .62rem;
+    color: #94a3b8;
+    font-weight: 600;
+    padding: 6px;
+    text-align: center;
+}
+
+
+/* ==========================================================================
+   27. PREVIEW FULLSCREEN (dialog)
+   ========================================================================== */
+.fin-dialog-preview {
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+    max-width: 95vw;
+    max-height: 92vh;
+    background: rgba(0,0,0,.85);
+    box-shadow: 0 10px 40px rgba(0,0,0,.4);
+}
+.fin-dialog-preview::backdrop { background: rgba(0,0,0,.75); }
+.fin-dialog-preview img {
+    max-width: 100%;
+    max-height: calc(92vh - 60px);
+    width: auto; height: auto;
+    display: block;
+    margin: 0 auto;
+    border-radius: 4px;
+    background: #fff;
+}
+.fin-preview-acoes {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+}
+.fin-preview-acoes button {
+    background: #fff;
+    color: #1f2933;
+    border: 0;
+    border-radius: 4px;
+    padding: 6px 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+
+/* ==========================================================================
+   28. NOTA FISCAL — info inline
+   ========================================================================== */
+.fin-nota-info {
+    font-size: .82rem;
+    color: #475569;
+    margin: 6px 0 0;
+}
+.fin-nota-info a { color: #1d4ed8; }
+
+
+/* ==========================================================================
+   29. FILTROS — variante ARQUIVOS (4 colunas)
+   ========================================================================== */
+.arq-filtros-campos {
+    display: grid;
+    grid-template-columns: 130px 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+}
+@media (max-width: 720px) {
+    .arq-filtros-campos { grid-template-columns: 1fr; }
+}
+.arq-filtros-campos .form-field { margin-bottom: 0; }

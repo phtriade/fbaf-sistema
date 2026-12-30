@@ -1,0 +1,767 @@
+/* ============================================================
+   /lay/layout_cad.css
+   Estilos específicos do módulo /cad (cadastro/filiado/clube)
+
+   Carregado via: $layCssExtra = ['layout_cad'];
+   Componentes genéricos (botões, badges, dialog, form, tabela, etc.)
+   estão em /lay/layout.css.
+
+   Organizado por página/seção:
+     1. Login
+     2. Recuperação de senha
+     3. Pagamentos
+     4. Agenda
+   ============================================================ */
+
+
+/* ==========================================================================
+   1. LOGIN
+   ========================================================================== */
+
+/* 1.1. Bloco de botões em duas linhas (Entrar/Sair | Novo Cadastro/Esqueci) */
+.login-botoes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+}
+.login-linha {
+    display: flex;
+    gap: 50px;
+}
+.login-linha .btn {
+    flex: 1;
+    justify-content: center;
+    min-width: 0;
+}
+
+/* 1.2. Override de cor no btn-secondary (mais escuro que o padrão) */
+.login-botoes .btn-secondary {
+    background: #6b7280;
+    color: #fff;
+    border-color: #6b7280;
+}
+.login-botoes .btn-secondary:hover {
+    background: #4b5563;
+    border-color: #4b5563;
+}
+
+/* 1.3. Mobile: empilha os botões */
+@media (max-width: 480px) {
+    .login-linha {
+        gap: 10px;
+        flex-direction: column;
+    }
+}
+
+
+/* ==========================================================================
+   2. RECUPERAÇÃO DE SENHA
+   ========================================================================== */
+.rec-titulo {
+    margin: 0 0 6px;
+    font-size: 1.02rem;
+    color: #1e3a5f;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.rec-desc {
+    margin: 0 0 12px;
+    font-size: .82rem;
+    color: #64748b;
+}
+/* Nota: o dialog "Definir nova senha" usa .lay-dialogo .lay-dialogo--sm
+   (de /lay/layout.css) — ver HTML atualizado. */
+
+
+/* ==========================================================================
+   3. PAGAMENTOS
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   3.1. Badges de status de pagamento
+   Nota: semanticamente similares a .lay-badge-* (em /lay/layout.css),
+   mas com font-size .78rem (vs .72rem do lay-badge).
+   TODO: unificar em .lay-badge-* numa próxima passada.
+   -------------------------------------------------------------------------- */
+.pag-status {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: .78rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.pag-status-pending   { background: #fef3c7; color: #92400e; }
+.pag-status-received  { background: #dcfce7; color: #166534; }
+.pag-status-overdue   { background: #fee2e2; color: #991b1b; }
+.pag-status-deleted   { background: #f1f5f9; color: #475569; }
+.pag-status-refunded  { background: #ede9fe; color: #5b21b6; }
+.pag-status-confirmed { background: #dbeafe; color: #1e40af; }
+
+/* --------------------------------------------------------------------------
+   3.2. Link/botão de pagamento (ícone 🔗)
+   -------------------------------------------------------------------------- */
+.pag-link-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px 8px;
+    font-size: .8rem;
+    border-radius: 4px;
+    border: 1px solid #bfdbfe;
+    background: #eff6ff;
+    color: #1d4ed8;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.pag-link-btn:hover {
+    background: #dbeafe;
+    text-decoration: none;
+}
+
+/* --------------------------------------------------------------------------
+   3.3. Título de grupo por tipo de pagamento
+   -------------------------------------------------------------------------- */
+.pag-grupo-titulo {
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e2e5ea;
+    color: #1e3a5f;
+    font-size: 1.15rem;
+}
+
+/* --------------------------------------------------------------------------
+   3.4. Lista/tabela de pagamentos (mobile-first)
+   -------------------------------------------------------------------------- */
+.pag-lista-wrap {
+    width: 100%;
+    max-width: 100%;
+    border: 1px solid #e2e5ea;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .06);
+}
+.pag-lista {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+.pag-lista colgroup col.c-1 { width: 32%; }
+.pag-lista colgroup col.c-2 { width: 48%; }
+.pag-lista colgroup col.c-3 { width: 20%; }
+
+.pag-lista td {
+    padding: 8px 10px;
+    vertical-align: middle;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    font-size: .88rem;
+    color: #334155;
+    box-sizing: border-box;
+}
+.pag-lista td.pag-link-cell {
+    text-align: center;
+    vertical-align: middle;
+    background: #f8fafc;
+    border-left: 1px solid #f1f5f9;
+    padding: 8px 6px;
+}
+.pag-lista tbody tr:nth-child(3n) > td { border-bottom: 1px solid #e2e5ea; }
+.pag-lista tbody td[rowspan="3"] { border-bottom: 1px solid #e2e5ea; }
+.pag-lista tbody tr:last-child > td { border-bottom: 0; }
+.pag-lista tbody tr:nth-last-child(3) td[rowspan="3"] { border-bottom: 0; }
+
+.pag-msg-label { font-weight: 700; color: #334155; margin-right: 6px; }
+.pag-desc-cell { padding-bottom: 4px !important; border-right: 1px solid #f1f5f9; }
+.pag-lista tr.pag-row-2 > td { padding-top: 2px; }
+.pag-lista tr.pag-row-3 > td { padding-top: 2px; padding-bottom: 10px; }
+
+.pag-valor-inline {
+    font-size: .95rem;
+    font-weight: 700;
+    color: #1e3a5f;
+    font-variant-numeric: tabular-nums;
+}
+.pag-billing-inline {
+    font-size: .72rem;
+    color: #64748b;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-left: 4px;
+}
+
+.pag-lista .btn-sm { padding: 4px 8px; font-size: .78rem; }
+
+/* --------------------------------------------------------------------------
+   3.5. Responsivo da lista (telas ≤ 500px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 500px) {
+    .pag-lista colgroup col.c-1 { width: 36%; }
+    .pag-lista colgroup col.c-2 { width: 42%; }
+    .pag-lista colgroup col.c-3 { width: 22%; }
+    .pag-lista td { padding: 6px 7px; font-size: .82rem; }
+    .pag-lista .pag-status { font-size: .68rem; padding: 2px 6px; }
+    .pag-valor-inline { font-size: .88rem; }
+    .pag-billing-inline { font-size: .68rem; }
+    .pag-link-btn { padding: 3px 6px; font-size: .72rem; }
+    .pag-lista .btn-sm { padding: 3px 6px; font-size: .72rem; }
+}
+
+/* Nota: dialog, seletor de tipo (anu-tipo), seletor de método (metodo-card),
+   grid do cartão (cc-grid), aviso (cc-aviso), caixa de valor (anu-valor-*),
+   rodapé de notas (anu-nota-rodape) e ações (anu-acoes) foram TODOS
+   removidos daqui — agora vivem em /lay/layout.css como .lay-dialogo*.
+   Os HTMLs de usuario_pagamento.php precisam ser atualizados (ver nota). */
+
+
+/* ==========================================================================
+   4. AGENDA
+   ========================================================================== */
+
+/* 4.1. Filtros (ano / tipo / botão) */
+.ag-filtros {
+    display: grid;
+    grid-template-columns: 180px 220px auto;
+    gap: 12px;
+    align-items: end;
+}
+@media (max-width: 700px) {
+    .ag-filtros { grid-template-columns: 1fr; }
+}
+.ag-filtros .form-field { margin-bottom: 0; }
+
+/* 4.2. Item da lista de eventos */
+.ag-item {
+    display: flex;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid #eef2f7;
+    align-items: flex-start;
+}
+.ag-item:last-child { border-bottom: 0; }
+@media (max-width: 600px) {
+    .ag-item { flex-direction: column; gap: 6px; }
+}
+
+/* 4.3. Bloco de data (à esquerda) */
+.ag-date {
+    min-width: 82px;
+    padding: 8px 10px;
+    text-align: center;
+    background: #f8fafc;
+    border: 1px solid #e2e5ea;
+    border-radius: 6px;
+    font-weight: 700;
+    color: #1e3a5f;
+    font-size: .92rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: default;
+}
+.ag-date[title]:not([title=""]) {
+    border-bottom: 2px dotted #94a3b8;
+    cursor: help;
+}
+@media (max-width: 600px) {
+    .ag-date {
+        min-width: auto;
+        align-self: flex-start;
+        padding: 4px 10px;
+        font-size: .82rem;
+    }
+}
+
+/* 4.4. Corpo do item (título, meta, descrição, link) */
+.ag-body { flex: 1; min-width: 0; }
+.ag-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.ag-title {
+    font-size: 1rem;
+    color: #1f2933;
+    font-weight: 600;
+}
+.ag-meta {
+    margin-top: 4px;
+    font-size: .82rem;
+    color: #64748b;
+}
+.ag-meta .ag-mod-tipo {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 8px;
+    background: #dbeafe;
+    color: #1e40af;
+    font-size: .68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+    margin-left: 4px;
+}
+.ag-desc {
+    margin-top: 6px;
+    font-size: .88rem;
+    color: #475569;
+    line-height: 1.45;
+}
+.ag-link {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: .82rem;
+    color: #1d4ed8;
+}
+
+/* 4.5. Caixa de categoria-alvo (modalidade vinculada) */
+.ag-cat-alvo-box {
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e5ea;
+    border-radius: 6px;
+    font-size: .88rem;
+    color: #334155;
+}
+.ag-cat-alvo-box strong { color: #1e3a5f; }
+
+/* 4.6. Ações de inscrição (botão por estado) */
+.ag-insc-wrap { margin-top: 8px; }
+.ag-insc-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: .85rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+    text-decoration: none;
+    cursor: pointer;
+}
+.ag-insc-btn.inscrever { background: #1e3a5f; color: #fff; }
+.ag-insc-btn.inscrever:hover { background: #152a44; text-decoration: none; }
+.ag-insc-btn.inscrever:disabled,
+.ag-insc-btn.inscrever.disabled { background: #e2e5ea; color: #94a3b8; cursor: not-allowed; }
+
+.ag-insc-btn.abrir { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+.ag-insc-btn.abrir:hover { background: #dbeafe; text-decoration: none; }
+
+.ag-insc-btn.confirmado { background: #dcfce7; color: #166534; border-color: #86efac; cursor: default; }
+.ag-insc-btn.vencido    { background: #fee2e2; color: #991b1b; border-color: #fecaca; cursor: default; }
+.ag-insc-btn.bloqueado  { background: #fef3c7; color: #92400e; border-color: #fde68a; cursor: default; }
+
+.ag-insc-texto {
+    display: inline-block;
+    font-size: .82rem;
+    color: #64748b;
+    font-style: italic;
+}
+
+/* 4.7. Votação */
+.ag-voto-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: .85rem;
+    font-weight: 600;
+    background: #b45309;
+    color: #fff;
+    border: 1px solid transparent;
+    text-decoration: none;
+    cursor: pointer;
+}
+.ag-voto-btn:hover { background: #92400e; text-decoration: none; }
+
+.ag-voto-registrado {
+    display: inline-block;
+    font-size: .82rem;
+    color: #065f46;
+    background: #d1fae5;
+    border: 1px solid #86efac;
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+/* 4.8. Campo readonly (usado em dialog de categoria) */
+.ag-input-readonly {
+    background: #f8fafc;
+    color: #475569;
+}
+
+/* ==========================================================================
+   5. CLUBE — INSCRIÇÕES EM EVENTOS (clube_inscritos.php)
+   ========================================================================== */
+
+/* 5.1. Barra de filtros (Ano / Evento / botão) */
+.ci-filtros {
+    display: grid;
+    grid-template-columns: 140px 1fr auto;
+    gap: 12px;
+    align-items: end;
+}
+@media (max-width: 700px) {
+    .ci-filtros { grid-template-columns: 1fr; }
+}
+.ci-filtros .form-field { margin-bottom: 0; }
+
+/* 5.2. Badge de status de inscrição
+   TODO: unificar com .lay-badge-* (mesmas cores; diferem em font-size/radius) */
+.ci-status {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 10px;
+    font-size: .78rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.ci-status-pago      { background: #dcfce7; color: #166534; }
+.ci-status-pendente  { background: #fef3c7; color: #92400e; }
+.ci-status-vencido   { background: #fee2e2; color: #991b1b; }
+.ci-status-cancelado { background: #f1f5f9; color: #475569; }
+
+
+/* ==========================================================================
+   6. CLUBE — PERFIL (clube_perfil.php)
+   (Reutilizável em usuario_perfil.php se/quando refatorado)
+   ========================================================================== */
+
+/* 6.1. Bloco de preview de logo */
+.logo-preview,
+.logo-placeholder {
+    width: 100px;
+    height: 100px;
+    border-radius: 8px;
+    border: 1px solid #e2e5ea;
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+.logo-preview {
+    object-fit: contain;
+    background: #fff;
+}
+.logo-placeholder {
+    background: #f1f5f9;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .78rem;
+    text-align: center;
+    padding: 8px;
+}
+
+
+/* ==========================================================================
+   7. CLUBE — TRANSFERÊNCIAS (clube_transfer.php)
+   ========================================================================== */
+
+/* 7.1. Badge de status de transferência
+   TODO: unificar com .lay-badge-* (mesmas cores; diferem em font-size/radius) */
+.tr-status {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 10px;
+    font-size: .78rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.tr-status-pendente  { background: #fef3c7; color: #92400e; }
+.tr-status-aprovado  { background: #dcfce7; color: #166534; }
+.tr-status-rejeitado { background: #fee2e2; color: #991b1b; }
+
+/* 7.2. Subtítulo dentro da célula (data do pedido) */
+.tr-info-sub {
+    font-size: .72rem;
+    color: #64748b;
+    margin-top: 2px;
+}
+
+/* ==========================================================================
+   8. CLUBE — INTEGRANTES (clube_integrantes.php)
+   (Dialogs de anuidade/cartão reutilizam .lay-dialogo* de layout.css)
+   ========================================================================== */
+
+/* 8.1. Botão de alternar acesso (Integrante ↔ Gestor) */
+.int-acesso-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    border-radius: 12px;
+    border: 1px solid;
+    font-size: .78rem;
+    font-weight: 700;
+    cursor: pointer;
+    background: #fff;
+    transition: background .15s ease, border-color .15s ease, transform .05s ease;
+    white-space: nowrap;
+}
+.int-acesso-btn:hover { transform: translateY(-1px); }
+.int-acesso-btn:active { transform: translateY(0); }
+.int-acesso-btn.integrante {
+    background: #f1f5f9; border-color: #cbd5e1; color: #475569;
+}
+.int-acesso-btn.integrante:hover {
+    background: #e2e8f0; border-color: #94a3b8;
+}
+.int-acesso-btn.gestor {
+    background: #dbeafe; border-color: #93c5fd; color: #1e40af;
+}
+.int-acesso-btn.gestor:hover {
+    background: #bfdbfe; border-color: #60a5fa;
+}
+
+/* 8.2. Badge de regularidade (Ativo / Pendente / Inativo)
+   TODO: unificar com .lay-badge-* (mesmas cores; diferem em radius/font-size) */
+.int-reg {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: .78rem;
+    font-weight: 700;
+    white-space: nowrap;
+    border: 1px solid transparent;
+}
+.int-reg-ativo    { background: #dcfce7; color: #166534; }
+.int-reg-pendente { background: #fef3c7; color: #92400e; }
+.int-reg-inativo  { background: #fee2e2; color: #991b1b; }
+
+/* Botão (quando clicável) */
+button.int-reg {
+    cursor: pointer;
+    transition: transform .05s ease, box-shadow .15s ease, border-color .15s ease;
+}
+button.int-reg:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+}
+button.int-reg:active { transform: translateY(0); }
+button.int-reg-pendente:hover { border-color: #fbbf24; }
+button.int-reg-inativo:hover  { border-color: #f87171; }
+
+/* 8.3. Resumo (contagem de integrantes/gestores) */
+.int-info {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: .82rem;
+    color: #64748b;
+}
+.int-info strong { color: #1e3a5f; }
+
+/* 8.4. Célula de nome + apelido */
+.int-nome {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.int-nome small {
+    color: #64748b;
+    font-size: .72rem;
+}
+
+/* Nota: .anu-dialog, .anu-tipo-grid, .anu-tipo-option, .anu-valor-box,
+   .anu-valor-linha, .anu-valor-final, .anu-metodo-grid, .anu-metodo-card,
+   .anu-nota-rodape, .anu-acoes, .cc-grid-2/3, .cc-aviso foram REMOVIDOS
+   deste arquivo — todos já existem em layout.css como .lay-dialogo-*.
+   Os HTMLs abaixo usam os nomes .lay-dialogo-* diretamente. */
+
+/* ==========================================================================
+   9. CLUBE — PAGAMENTOS (clube_pagamento.php)
+   (Dialogs/valor/metodo/cartão reutilizam .lay-dialogo* de layout.css.
+    Badges de status usam .lay-badge* de layout.css.)
+   ========================================================================== */
+
+/* 9.1. Link "Abrir" (Asaas) */
+.cp-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    font-size: .8rem;
+    border-radius: 4px;
+    border: 1px solid #bfdbfe;
+    background: #eff6ff;
+    color: #1d4ed8;
+    text-decoration: none;
+}
+.cp-link:hover {
+    background: #dbeafe;
+    text-decoration: none;
+}
+
+/* Nota: .cp-dialog, .cp-valor-box/linha/final, .cp-metodo-grid/card,
+   .cp-acoes, .cc-grid-2/3, .cc-aviso foram REMOVIDOS — todos já existem
+   em layout.css como .lay-dialogo-*.
+   .cp-status* foram REMOVIDOS — substituídos por .lay-badge-* (layout.css). */
+
+
+/* ==========================================================================
+   10. USUARIO — PERFIL (usuario_perfil.php)
+   (Dialog de mudança de clube reutiliza .lay-dialogo de layout.css)
+   ========================================================================== */
+
+/* 10.1. Preview de foto (usuário) */
+.foto-preview,
+.foto-placeholder {
+    width: 100px;
+    height: 100px;
+    border-radius: 8px;
+    border: 1px solid #e2e5ea;
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+.foto-preview { object-fit: cover; }
+.foto-placeholder {
+    background: #f1f5f9;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .78rem;
+    text-align: center;
+    padding: 8px;
+}
+
+/* 10.2. Box do clube atual */
+.clube-box {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    border: 1px solid #e2e5ea;
+    border-radius: 8px;
+    background: #f8fafc;
+    margin-top: 6px;
+}
+.clube-logo,
+.clube-placeholder {
+    width: 64px;
+    height: 64px;
+    border-radius: 6px;
+    border: 1px solid #e2e5ea;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    background: #fff;
+}
+.clube-logo { object-fit: contain; }
+.clube-placeholder {
+    background: #f1f5f9;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .72rem;
+    text-align: center;
+    padding: 6px;
+}
+.clube-info {
+    flex: 1;
+    min-width: 160px;
+}
+.clube-nome {
+    font-weight: 700;
+    font-size: .95rem;
+    color: #1e3a5f;
+    line-height: 1.25;
+}
+.clube-sub {
+    font-size: .75rem;
+    color: #64748b;
+    margin-top: 2px;
+}
+
+/* 10.3. Lista de clubes no dialog */
+.clube-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+}
+.clube-opt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid #e2e5ea;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+    position: relative;
+}
+.clube-opt:hover { background: #f8fafc; }
+.clube-opt input[type="radio"] {
+    position: absolute; opacity: 0; pointer-events: none;
+}
+.clube-opt.selected {
+    border-color: #1e3a5f;
+    background: #eff6ff;
+    box-shadow: 0 0 0 2px rgba(30,58,95,.15);
+}
+.clube-opt-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 4px;
+    border: 1px solid #e2e5ea;
+    object-fit: contain;
+    background: #fff;
+    flex-shrink: 0;
+}
+.clube-opt-ph {
+    width: 40px;
+    height: 40px;
+    border-radius: 4px;
+    border: 1px dashed #cbd5e1;
+    background: #f1f5f9;
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .62rem;
+    text-align: center;
+    flex-shrink: 0;
+}
+.clube-opt-nome {
+    font-weight: 600;
+    font-size: .9rem;
+    color: #1e293b;
+    line-height: 1.25;
+}
+.clube-opt-sub {
+    font-size: .72rem;
+    color: #64748b;
+}
+
+/* ==========================================================================
+   11. AVISOS — home do usuário/clube (usuario_index.php, clube_index.php)
+   ========================================================================== */
+.aviso-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.aviso {
+    padding: 12px 16px;
+    border-radius: 6px;
+    border: 1px solid;
+    font-size: .92rem;
+    line-height: 1.45;
+}
+.aviso-urgente    { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+.aviso-importante { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+.aviso-noticia    { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+
+.aviso-oculto { display: none; }
+.aviso-lista.expandido .aviso-oculto { display: block; }

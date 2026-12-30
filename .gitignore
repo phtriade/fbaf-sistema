@@ -1,0 +1,21 @@
+# Credenciais
+sys/config.php
+
+# Logs (podem conter dados pessoais e senhas temporárias)
+log/*.log
+
+# Uploads (fotos, logos, certificados, notas fiscais, atas, balanços)
+cad/foto/
+cad/logo/
+cad/doc/
+adm/foto/
+adm/logo/
+fin/doc/
+evt/doc/
+
+# Backups do banco e arquivos locais
+*.sql
+*.zip
+*.bak
+*~
+.env

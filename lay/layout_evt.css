@@ -1,0 +1,402 @@
+/* ==========================================================================
+   /lay/layout_evt.css — Estilos específicos do módulo /evt
+
+   Complementa /lay/layout.css (classes base reutilizáveis: .card, .table,
+   .btn, .lay-badge, .lay-secao-titulo, .c-page-header, .c-form-grid,
+   .c-table-actions, .c-form-actions, .c-hint, .u-*, .lay-dialogo).
+
+   Prefixo .evt-*  → comum ao módulo /evt
+   Prefixo .vot-*  → subdomínio "votação" (votacao.php, votacao_edit)
+   Prefixo .res-*  → subdomínio "resultados" (internos do diálogo)
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. MENU DE NAVEGAÇÃO DO MÓDULO (abas)
+   ========================================================================== */
+.evt-menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-bottom: 1px solid #e2e5ea;
+    padding-bottom: 12px;
+    margin: 8px 0 0;
+}
+.evt-menu-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: .9rem;
+    font-weight: 500;
+    color: #1e3a5f;
+    text-decoration: none;
+    transition: background .15s ease, color .15s ease;
+}
+.evt-menu-item:hover { background: #f1f5f9; text-decoration: none; }
+.evt-menu-item.active { background: #1e3a5f; color: #fff; }
+
+
+/* ==========================================================================
+   2. DATA EM TABELA (números tabulares, sem quebra)
+   ========================================================================== */
+.evt-dt {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* ==========================================================================
+   3. SELEÇÃO DE TIPO DE EVENTO (cards grandes em grid)
+   ========================================================================== */
+.evt-tipo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    margin-top: 16px;
+}
+.evt-tipo-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 22px 12px;
+    border: 1px solid #e2e5ea;
+    border-radius: 8px;
+    background: #fff;
+    color: #1e3a5f;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: .95rem;
+    transition: background .15s ease, box-shadow .15s ease;
+}
+.evt-tipo-btn:hover {
+    background: #f1f5f9;
+    text-decoration: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+.evt-tipo-icone {
+    font-size: 1.6rem;
+    margin-bottom: 6px;
+}
+
+
+/* ==========================================================================
+   4. GRUPO DE CHECKBOXES DE CATEGORIA
+   ========================================================================== */
+.evt-check-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 6px;
+}
+.evt-check-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: .92rem;
+    cursor: pointer;
+}
+.evt-check-master {
+    border-right: 1px solid #e2e5ea;
+    padding-right: 14px;
+    margin-right: 4px;
+}
+
+
+/* ==========================================================================
+   5. ÁREA DE EXCLUSÃO DE EVENTO
+   ========================================================================== */
+.evt-delete-box {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #e2e5ea;
+}
+
+
+/* ==========================================================================
+   6. VOTAÇÃO — GRID DE OPÇÕES (inputs da configuração)
+   Usado em evento_edit.php (tipo votacao).
+   ========================================================================== */
+.vot-opcoes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+@media (max-width: 640px) {
+    .vot-opcoes-grid { grid-template-columns: 1fr 1fr; }
+}
+.vot-opcoes-grid .form-field { margin-bottom: 0; }
+
+
+/* ==========================================================================
+   7. BADGE INLINE DE TIPO DE MODALIDADE
+   ========================================================================== */
+.evt-modalidade-tipo {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: #dbeafe;
+    color: #1e40af;
+    font-size: .72rem;
+    font-weight: 700;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+
+/* ==========================================================================
+   8. CONTADOR INLINE EM TÍTULO DE SEÇÃO
+   ========================================================================== */
+.evt-contador {
+    font-size: .82rem;
+    font-weight: normal;
+    color: #64748b;
+    margin-left: 6px;
+}
+
+
+/* ==========================================================================
+   9. BADGES DE TIPO DE MODALIDADE (Indoor / Outdoor / Field)
+   Complementa .lay-badge.lay-badge--upper
+   ========================================================================== */
+.evt-badge-indoor  { background: #dbeafe; color: #1e40af; }
+.evt-badge-outdoor { background: #dcfce7; color: #166534; }
+.evt-badge-field   { background: #fef3c7; color: #92400e; }
+
+
+/* ==========================================================================
+   10. BOTÃO COMPACTO DE AÇÃO (✏ Editar / 🗑 / 📄 / 📤 / 💾)
+   Unifica .mod-btn-icon, .vf-btn-link e .res-btn-link.
+   ========================================================================== */
+.evt-btn-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    font-size: .78rem;
+    border-radius: 4px;
+    border: 1px solid #e2e5ea;
+    background: #fff;
+    color: #1e3a5f;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.evt-btn-icon:hover { background: #f1f5f9; text-decoration: none; }
+
+.evt-btn-icon--danger { color: #b91c1c; border-color: #fecaca; }
+.evt-btn-icon--danger:hover { background: #fef2f2; }
+
+.evt-btn-icon--ok { color: #166534; border-color: #bbf7d0; background: #f0fdf4; }
+.evt-btn-icon--ok:hover { background: #dcfce7; }
+
+.evt-btn-icon.disabled,
+.evt-btn-icon:disabled {
+    color: #94a3b8;
+    background: #f8fafc;
+    border-color: #e2e5ea;
+    cursor: not-allowed;
+    pointer-events: none;
+    opacity: .7;
+}
+
+
+/* ==========================================================================
+   11. GRID DE ALVOS (3 colunas) — modalidade_edit.php
+   ========================================================================== */
+.evt-alvos-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+@media (max-width: 900px) { .evt-alvos-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .evt-alvos-grid { grid-template-columns: 1fr; } }
+.evt-alvos-grid .form-field { margin-bottom: 0; }
+
+
+/* ==========================================================================
+   12. GRID DE DISTÂNCIAS (6 colunas) — modalidade_edit.php
+   ========================================================================== */
+.evt-dist-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+}
+@media (max-width: 900px) { .evt-dist-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 560px) { .evt-dist-grid { grid-template-columns: repeat(2, 1fr); } }
+.evt-dist-grid .form-field { margin-bottom: 0; }
+.evt-dist-grid input { width: 100%; }
+
+
+/* ==========================================================================
+   13. DESCRIÇÃO TRUNCADA EM TABELA + BOTÃO "MOSTRAR"
+   Usado em votacao_finalizada.php e votacao_resultados.php
+   ========================================================================== */
+.evt-desc-cell {
+    max-width: 420px;
+    line-height: 1.45;
+}
+.evt-desc-curta    { display: inline; }
+.evt-desc-completa { display: none; white-space: pre-line; }
+.evt-btn-mostrar {
+    background: none;
+    border: none;
+    color: #1d4ed8;
+    font-size: .82rem;
+    cursor: pointer;
+    padding: 0 4px;
+    text-decoration: underline;
+}
+
+
+/* ==========================================================================
+   14. WRAPPER DE AÇÕES INLINE EM TABELA (direita)
+   ========================================================================== */
+.evt-acoes {
+    display: inline-flex;
+    gap: 6px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+}
+
+
+/* ==========================================================================
+   15. VOTAÇÃO — PAINEL DE INFORMAÇÕES
+   ========================================================================== */
+.vot-info-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-top: 10px;
+}
+.vot-info-linha {
+    display: flex;
+    gap: 6px;
+    font-size: .92rem;
+    color: #334155;
+}
+.vot-info-linha strong { color: #1e3a5f; }
+
+
+/* ==========================================================================
+   16. VOTAÇÃO — LISTA DE OPÇÕES (radio/checkbox em linha com foto)
+   ========================================================================== */
+.vot-opcoes-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 8px;
+}
+.vot-opcao-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid #e2e5ea;
+    border-radius: 8px;
+    background: #fff;
+}
+.vot-opcao-foto {
+    width: 64px;
+    height: 64px;
+    flex: 0 0 64px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+    font-size: .72rem;
+    text-align: center;
+    line-height: 1.2;
+}
+.vot-opcao-controle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+}
+.vot-opcao-texto {
+    flex: 1;
+    font-size: .95rem;
+    color: #1f2933;
+    font-weight: 500;
+}
+
+
+/* ==========================================================================
+   17. VOTAÇÃO — SWITCH APROVO/REPROVO/ABSTENHO (sistema aprovação)
+   ========================================================================== */
+.vot-switch-group {
+    display: inline-flex;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #f8fafc;
+}
+.vot-switch-group input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+.vot-switch-group label {
+    padding: 6px 10px;
+    font-size: .78rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: #475569;
+    border-right: 1px solid #cbd5e1;
+    user-select: none;
+    transition: background .12s ease, color .12s ease;
+}
+.vot-switch-group label:last-child { border-right: 0; }
+.vot-switch-group input[type="radio"]:checked + label {
+    background: #1e3a5f;
+    color: #fff;
+}
+.vot-switch-group label.aprovo  { color: #166534; }
+.vot-switch-group label.reprovo { color: #991b1b; }
+.vot-switch-group input[type="radio"]:checked + label.aprovo  { background: #166534; color: #fff; }
+.vot-switch-group input[type="radio"]:checked + label.reprovo { background: #991b1b; color: #fff; }
+
+
+/* ==========================================================================
+   18. VOTAÇÃO — DICA ABAIXO DO FORMULÁRIO
+   ========================================================================== */
+.vot-dica {
+    font-size: .82rem;
+    color: #64748b;
+    margin-top: 6px;
+}
+
+
+/* ==========================================================================
+   19. RESULTADOS — INTERNOS DO DIÁLOGO (extends .lay-dialogo)
+   Usado em votacao_resultados.php
+   ========================================================================== */
+.res-dialog-linha {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: .92rem;
+    padding: 6px 0;
+    border-bottom: 1px solid #eef2f7;
+}
+.res-dialog-linha:last-of-type { border-bottom: 0; }
+.res-dialog-opcoes {
+    margin: 8px 0;
+    padding: 8px 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e5ea;
+    border-radius: 6px;
+}
+.res-dialog-opcoes-linha {
+    display: flex;
+    justify-content: space-between;
+    font-size: .9rem;
+    padding: 4px 0;
+}
