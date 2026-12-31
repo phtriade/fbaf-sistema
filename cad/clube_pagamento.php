@@ -404,6 +404,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
 
+        // Competição: somente Competidor com anuidade em dia
+        if ($tipoEvento === 'competicao') {
+            $stmtC = db()->prepare('SELECT acessFiliado, regularidade FROM cad_usuario WHERE ID = :id LIMIT 1');
+            $stmtC->execute([':id' => $membroId]);
+            $dadosMembro = $stmtC->fetch();
+            if (($dadosMembro['acessFiliado'] ?? '') !== 'Competidor' || ($dadosMembro['regularidade'] ?? '') !== 'Ativo') {
+                $_SESSION['flash'] = ['tipo' => 'warning', 'texto' => 'Somente integrantes Competidores com anuidade em dia podem se inscrever em competições.'];
+                header('Location: /cad/clube_pagamento.php', true, 303);
+                exit;
+            }
+        }
+
         // Verifica se já existe inscrição ativa
         $jaInscrito = _cp_membroJaInscrito($membroId, $idEvento, $tipoEvento);
         if ($jaInscrito !== null

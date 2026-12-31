@@ -16,6 +16,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/fn_anuidade.php';
 
 // =========================================================================
 // CRUD básico (sys_pagamento)
@@ -417,6 +418,7 @@ function criarCobrancaAsaas(
         'idUsuario'        => $idUsuario,
         'idClube'          => null,
         'idCobrancaAsaas'  => (string) $p['id'],
+        'idParcelamentoAsaas' => !empty($p['installment']) ? (string) $p['installment'] : null,
         'idEventoAsaas'    => null,
         'externalReference'=> 'usuario:' . $idUsuario,
         'tipo'             => $tipo,
@@ -438,6 +440,15 @@ function criarCobrancaAsaas(
             'erro' => 'Cobrança criada no ASAAS (id ' . $p['id'] . '), mas falhou gravar localmente: '
                     . ($erroLocal ?: 'erro desconhecido') . ' — verifique /log/app.log.',
         ];
+    }
+
+    // Cartão pode ser aprovado na hora: já libera a anuidade
+    if (in_array($status, ANU_STATUS_PAGOS, true)) {
+        try {
+            anuidade_aplicar(['idUsuario' => $idUsuario, 'tipo' => $tipo, 'dtFechado' => $dtFechado]);
+        } catch (PDOException $e) {
+            app_log('[fn_pagamento::anuidade] ' . $e->getMessage(), 'ERRO');
+        }
     }
 
     return ['ok' => true, 'id' => $idLocal, 'pagamento' => $p, 'invoiceUrl' => $invoiceUrl];

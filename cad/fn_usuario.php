@@ -5,6 +5,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../sys/config.php';
+require_once __DIR__ . '/../sys/fn_anuidade.php';
 
 /**
  * Colunas editáveis de cad_usuario (whitelist).
@@ -188,7 +189,10 @@ function gravaUsuario(array $dados)
 
         $stmt->execute($params);
 
-        return (int) $pdo->lastInsertId();
+        $novoId = (int) $pdo->lastInsertId();
+        if (($dados['regularidade'] ?? '') === 'Ativo') anuidade_marcar_manual($novoId);
+
+        return $novoId;
     } catch (PDOException $e) {
         app_log('[fn_usuario::gravaUsuario] ' . $e->getMessage(), 'ERRO');
         return false;
@@ -226,6 +230,7 @@ function atualizaUsuario(int $id, array $dados): bool
         $sql  = 'UPDATE cad_usuario SET ' . implode(', ', $sets) . ' WHERE ID = :ID';
         $stmt = db()->prepare($sql);
         $stmt->execute($params);
+        if (($dados['regularidade'] ?? '') === 'Ativo') anuidade_marcar_manual($id);
 
         return true;
     } catch (PDOException $e) {

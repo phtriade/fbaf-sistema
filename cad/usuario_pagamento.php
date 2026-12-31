@@ -117,7 +117,9 @@ function _pag_buscarAnuidadeExistente(int $idUsuario): ?array
     $todos = listaPagamento($idUsuario, null, null, null);
     if ($todos === false || empty($todos)) return null;
     foreach ($todos as $p) {
-        if (_pag_ehTipoAnuidade((string) ($p['tipo'] ?? ''))) {
+        // só interessam as cobranças do ano corrente
+        if (_pag_ehTipoAnuidade((string) ($p['tipo'] ?? ''))
+            && substr((string) ($p['dtAberto'] ?? ''), 0, 4) === date('Y')) {
             return $p;
         }
     }
@@ -305,8 +307,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $existente = _pag_buscarAnuidadeExistente((int) $idUsuario);
 
-        if (_pag_anuidadePaga($existente)) {
-            $_SESSION['flash'] = ['tipo' => 'success', 'texto' => 'Anuidade já paga.'];
+        if (anuidade_paga_no_ano((int) $idUsuario, (int) date('Y')) || _pag_anuidadePaga($existente)) {
+            $_SESSION['flash'] = ['tipo' => 'success', 'texto' => 'Anuidade ' . date('Y') . ' já paga.'];
             header('Location: /cad/usuario_pagamento.php', true, 303);
             exit;
         }
@@ -394,6 +396,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // CONFIRMAR ANUIDADE — cria cobrança
     // =====================================================================
     if ($action === 'confirmar_anuidade') {
+        if (anuidade_paga_no_ano((int) $idUsuario, (int) date('Y'))) {
+            $_SESSION['flash'] = ['tipo' => 'success', 'texto' => 'Anuidade ' . date('Y') . ' já paga.'];
+            header('Location: /cad/usuario_pagamento.php', true, 303);
+            exit;
+        }
+
         $tipoAnuidade = trim((string) ($_POST['tipo_anuidade'] ?? ''));
         if (!in_array($tipoAnuidade, ['Filiado', 'Competidor'], true)) {
             $_SESSION['flash'] = ['tipo' => 'danger', 'texto' => 'Escolha o tipo de anuidade.'];
@@ -543,23 +551,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 continue;
             }
 
-            $b = $r['body'];
-            $novoStatus = strtoupper((string) ($b['status'] ?? $st));
-            $upd = ['status' => $novoStatus];
-
-            if (!empty($b['paymentDate']) && in_array($novoStatus, ['RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH'], true)) {
-                $upd['dtFechado'] = date('Y-m-d H:i:s', strtotime((string) $b['paymentDate']));
-            }
-            if (isset($b['netValue'])) {
-                $upd['valorLiquido'] = (float) $b['netValue'];
-            }
-            if (!empty($b['invoiceUrl'])) {
-                $upd['invoiceUrl'] = (string) $b['invoiceUrl'];
-            }
-
-            if ($novoStatus !== $st) {
-                atualizaPagamento((int) $p['ID'], $upd);
-                $atualizados++;
+            try {
+                if (pagamento_sincronizar($p, $r['body']) !== $st) $atualizados++;
+            } catch (Throwable $e) {
+                app_log('[usuario_pagamento::atualizar] ' . $e->getMessage(), 'ERRO');
+                $erros++;
             }
         }
 

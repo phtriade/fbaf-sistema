@@ -171,6 +171,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
 
+        if (anuidade_paga_no_ano($membroId, (int) date('Y'))) {
+            $_SESSION['flash'] = ['tipo' => 'warning', 'texto' => 'Este integrante já pagou a anuidade ' . date('Y') . '.'];
+            header('Location: /cad/clube_integrantes.php', true, 303);
+            exit;
+        }
+
         // Busca o item de custa
         $itemNome = 'Anuidade ' . $tipoAnuidade;
         $custa = getCustaPorItem($itemNome);

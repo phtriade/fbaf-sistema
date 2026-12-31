@@ -228,6 +228,9 @@ function _ag_estadoInscricao(int $idUsuario, array $ev, bool $regularidadeAtiva)
     if (!$regularidadeAtiva) {
         return ['acao' => 'bloqueado', 'texto' => 'Inscrição Bloqueada', 'inscricao' => $inscricao, 'pagamento' => null];
     }
+    if ((usuario_acessos()['acessFiliado'] ?? '') !== 'Competidor') {
+        return ['acao' => 'bloqueado', 'texto' => 'Somente para Competidor', 'inscricao' => $inscricao, 'pagamento' => null];
+    }
     if ($dataIniInsc !== '' && $hoje < $dataIniInsc) {
         return ['acao' => 'em_breve', 'texto' => 'Inscrições em breve', 'inscricao' => $inscricao, 'pagamento' => null];
     }
@@ -381,6 +384,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'confirmar_inscricao') {
         if (!tem_regularidade_ativa()) {
             $_SESSION['flash'] = ['tipo' => 'warning', 'texto' => 'Sua regularidade financeira não está ativa. Regularize antes de se inscrever.'];
+            header('Location: /cad/usuario_agenda.php', true, 303);
+            exit;
+        }
+
+        if ((usuario_acessos()['acessFiliado'] ?? '') !== 'Competidor') {
+            $_SESSION['flash'] = ['tipo' => 'warning', 'texto' => 'Somente filiados com anuidade de Competidor podem se inscrever em competições.'];
             header('Location: /cad/usuario_agenda.php', true, 303);
             exit;
         }
@@ -871,7 +880,7 @@ require_once __DIR__ . '/../lay/cabecalho.php';
                                 <?php elseif ($estado['acao'] === 'vencido'): ?>
                                     <span class="ag-insc-btn vencido">⚠ Vencido</span>
                                 <?php elseif ($estado['acao'] === 'bloqueado'): ?>
-                                    <span class="ag-insc-btn bloqueado" title="Regularize suas pendências financeiras para se inscrever">🔒 Inscrição Bloqueada</span>
+                                    <span class="ag-insc-btn bloqueado" title="É preciso anuidade de Competidor em dia para se inscrever">🔒 <?= htmlspecialchars((string) $estado['texto'], ENT_QUOTES, 'UTF-8') ?></span>
                                 <?php elseif ($estado['acao'] === 'em_breve'): ?>
                                     <span class="ag-insc-texto">Inscrições em breve</span>
                                 <?php endif; ?>
