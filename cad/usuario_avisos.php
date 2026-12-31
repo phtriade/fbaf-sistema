@@ -129,41 +129,9 @@ usort($avisos, static function ($a, $b) {
 
 $pageTitle = 'Avisos — FBAF';
 $activeNav = '';
+$layCssExtra = ['layout_cad_avisos'];
 require_once __DIR__ . '/../lay/cabecalho.php';
 ?>
-
-<style>
-    .lay-badge {
-        display: inline-block;
-        padding: 2px 8px;
-        border-radius: 10px;
-        font-size: .72rem;
-        font-weight: 700;
-        margin-right: 8px;
-        white-space: nowrap;
-        text-transform: uppercase;
-        letter-spacing: .3px;
-    }
-    .lay-badge-urgente    { background: #fef2f2; color: #991b1b; }
-    .lay-badge-importante { background: #fffbeb; color: #92400e; }
-    .lay-badge-noticia    { background: #eff6ff; color: #1e40af; }
-
-    .lay-dialog {
-        border: none;
-        border-radius: 8px;
-        padding: 20px;
-        max-width: 560px;
-        width: calc(100% - 32px);
-        box-shadow: 0 10px 30px rgba(0,0,0,.2);
-    }
-    .lay-dialog::backdrop { background: rgba(0,0,0,.5); }
-    .lay-dialog h2 { margin-top: 0; }
-
-    .lay-msg-cell {
-        line-height: 1.5;
-        word-break: break-word;
-    }
-</style>
 
 <?php if ($flash !== null): ?>
     <div class="alert alert-<?= htmlspecialchars($flash['tipo'], ENT_QUOTES, 'UTF-8') ?>" role="alert">

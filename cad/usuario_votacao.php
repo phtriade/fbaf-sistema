@@ -131,36 +131,9 @@ if (!empty($todosIds)) {
 
 $pageTitle = 'Votação — FBAF';
 $activeNav = '';
+$layCssExtra = ['layout_cad_votacao'];
 require_once __DIR__ . '/../lay/cabecalho.php';
 ?>
-
-<style>
-    .lay-submenu { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
-    .lay-card {
-        border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 16px;
-        margin-bottom: 12px; background: #fff;
-    }
-    .lay-card:last-child { margin-bottom: 0; }
-    .lay-card h3 { margin: 0 0 6px; font-size: 1rem; color: #1e3a5f; }
-    .lay-periodo { font-size: .82rem; color: #64748b; margin: 0 0 8px; }
-    .lay-btn {
-        display: inline-flex; align-items: center; gap: 6px;
-        padding: 6px 14px; border-radius: 6px; font-size: .85rem; font-weight: 600;
-        background: #b45309; color: #fff; border: 1px solid transparent;
-        text-decoration: none; cursor: pointer;
-    }
-    .lay-btn:hover { background: #92400e; text-decoration: none; }
-    .lay-registrado {
-        display: inline-block; font-size: .82rem; color: #065f46;
-        background: #d1fae5; border: 1px solid #86efac;
-        padding: 4px 12px; border-radius: 6px; font-weight: 600;
-    }
-    .lay-bloqueado {
-        display: inline-block; font-size: .82rem; color: #92400e;
-        background: #fef3c7; border: 1px solid #fde68a;
-        padding: 4px 12px; border-radius: 6px; font-weight: 600;
-    }
-</style>
 
 <section class="card">
     <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">

@@ -1,0 +1,29 @@
+/* ============================================================
+   /lay/layout_cad_votacao.css  (cad/usuario_votacao.php)
+   ============================================================ */
+.vot-submenu { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+
+.vot-card {
+    margin-bottom: 12px;
+    padding: 16px 18px;
+    border: 1px solid var(--c-border);
+    border-left: 4px solid var(--c-primary);
+    border-radius: var(--radius);
+    background: #fff;
+}
+.vot-card:last-child { margin-bottom: 0; }
+.vot-card h3 { margin: 0 0 6px; font-size: 1.1rem; color: var(--c-primary); }
+.vot-periodo { margin: 0 0 12px; font-size: .85rem; color: var(--c-text-muted); }
+
+.vot-btn,
+.vot-registrado,
+.vot-bloqueado {
+    display: inline-block;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+}
+.vot-btn { padding: 8px 18px; font-size: .95rem; background: var(--c-accent-dark); color: #fff; }
+.vot-btn:hover { background: #92400e; text-decoration: none; }
+.vot-registrado { padding: 5px 12px; font-size: .85rem; background: #d1fae5; border-color: #86efac; color: #065f46; }
+.vot-bloqueado  { padding: 5px 12px; font-size: .85rem; background: #fef3c7; border-color: #fde68a; color: #92400e; }

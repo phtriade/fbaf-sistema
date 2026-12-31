@@ -1,0 +1,140 @@
+/* ============================================================
+   /lay/layout_cad_pagamento.css
+   Diálogos de pagamento (cad/usuario_pagamento.php)
+   ============================================================ */
+
+/* ---------- Janela ---------- */
+.pag-dialog {
+    width: calc(100% - 24px);
+    max-width: 560px;
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+    padding: 20px;
+    border: 0;
+    border-radius: 10px;
+    box-shadow: 0 12px 34px rgba(0, 0, 0, .25);
+    color: var(--c-text);
+}
+.pag-dialog::backdrop { background: rgba(0, 0, 0, .5); }
+.pag-dialog h2 { margin: 0 0 14px; }
+
+/* ---------- Blocos (tipo / valores / forma de pagamento) ---------- */
+.anu-bloco {
+    margin: 0 0 12px;
+    padding: 14px;
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius);
+    background: #f8fafc;
+}
+.anu-bloco-titulo {
+    margin: 0 0 10px;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: var(--c-text-muted);
+}
+
+/* ---------- Opções clicáveis ---------- */
+.anu-tipo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.metodo-grid   { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+.anu-tipo-option,
+.metodo-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    text-align: center;
+    border: 2px solid var(--c-border);
+    border-radius: var(--radius);
+    background: #fff;
+    color: var(--c-primary);
+    font-weight: 700;
+    cursor: pointer;
+}
+.anu-tipo-option { min-height: 84px; padding: 16px 10px; font-size: 1.15rem; line-height: 1.3; }
+.metodo-card     { padding: 12px 8px; font-size: 1rem; }
+.metodo-card .icone { font-size: 1.6rem; line-height: 1; }
+.anu-tipo-option sup { color: var(--c-warning); }
+
+/* o radio continua funcionando (inclusive pelo teclado), só não aparece */
+.anu-tipo-option input,
+.metodo-card input { position: absolute; opacity: 0; pointer-events: none; }
+
+.anu-tipo-option:hover,
+.metodo-card:hover { border-color: #94a3b8; }
+
+.anu-tipo-option:has(input:checked),
+.metodo-card:has(input:checked) {
+    border-color: var(--c-primary);
+    background: var(--c-primary);
+    color: #fff;
+}
+.anu-tipo-option:has(input:checked) sup { color: #fcd34d; }
+.anu-tipo-option:has(input:focus-visible),
+.metodo-card:has(input:focus-visible) { outline: 3px solid #93c5fd; outline-offset: 1px; }
+.anu-tipo-option.disabled { opacity: .45; cursor: not-allowed; }
+
+/* ---------- Valores ---------- */
+.anu-valor-linha {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 3px 0;
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+}
+.anu-valor-linha span:last-child { white-space: nowrap; }
+.anu-valor-final {
+    margin-top: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--c-border);
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--c-success);
+}
+
+/* ---------- Legenda e botões ---------- */
+.anu-nota-rodape {
+    margin-top: 14px;
+    font-size: .76rem;
+    line-height: 1.45;
+    color: var(--c-text-muted);
+}
+.anu-nota-rodape p { margin: 0 0 4px; }
+
+.anu-acoes,
+.c-dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+/* ---------- Cartão de crédito ---------- */
+.cc-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.cc-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cc-aviso {
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    border: 1px solid #bfdbfe;
+    border-radius: var(--radius-sm);
+    background: #eff6ff;
+    color: #1e40af;
+    font-size: .82rem;
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 480px) {
+    .pag-dialog { padding: 14px; }
+    .anu-bloco  { padding: 10px; }
+    .anu-tipo-grid,
+    .cc-grid-3,
+    .cc-grid-2 { grid-template-columns: 1fr; }
+    .anu-tipo-option { min-height: 0; padding: 12px 8px; }
+    .metodo-grid { gap: 6px; }
+}

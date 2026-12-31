@@ -890,8 +890,8 @@ if ($pagamentos === false) {
 
         <h2>Pagar Anuidade <?= date('Y') ?></h2>
 
-        <div class="form-field">
-            <label>Tipo de anuidade *</label>
+        <div class="anu-bloco">
+            <p class="anu-bloco-titulo">Tipo de anuidade *</p>
             <div class="anu-tipo-grid">
                 <?php
                 $dispFiliado    = $valoresAnuidade['Filiado']    !== null;
@@ -900,18 +900,19 @@ if ($pagamentos === false) {
                 <label class="anu-tipo-option <?= $dispCompetidor ? '' : 'disabled' ?>" id="opt-competidor">
                     <input type="radio" name="tipo_anuidade" value="Competidor"
                            <?= $dispCompetidor ? '' : 'disabled' ?>>
-                    Anuidade de Competidor<sup>1</sup>
+                    <span>Anuidade de Competidor<sup>1</sup></span>
                 </label>
 
                 <label class="anu-tipo-option <?= $dispFiliado ? '' : 'disabled' ?>" id="opt-filiado">
                     <input type="radio" name="tipo_anuidade" value="Filiado"
                            <?= $dispFiliado ? '' : 'disabled' ?>>
-                    Anuidade de Filiado<sup>2</sup>
+                    <span>Anuidade de Filiado<sup>2</sup></span>
                 </label>
             </div>
         </div>
 
-        <div class="anu-valor-box u-hidden" id="anu-valor-box">
+        <div class="anu-bloco u-hidden" id="anu-valor-box">
+            <p class="anu-bloco-titulo">Valor</p>
             <div class="anu-valor-linha">
                 <span>Anuidade</span>
                 <span id="anu-val-base">—</span>
@@ -926,8 +927,8 @@ if ($pagamentos === false) {
             </div>
         </div>
 
-        <div class="form-field u-mt-14">
-            <label>Forma de pagamento *</label>
+        <div class="anu-bloco">
+            <p class="anu-bloco-titulo">Forma de pagamento *</p>
             <div class="metodo-grid">
                 <label class="metodo-card" id="met-pix">
                     <input type="radio" name="billing_type" value="PIX">
