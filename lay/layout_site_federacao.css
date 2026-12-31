@@ -1,0 +1,61 @@
+/* /lay/layout_site_federacao.css — páginas site_fed_* */
+.fed-bloco { max-width: 900px; margin: 0 auto 16px; }
+.fed-topo { text-align: center; }
+.fed-topo h1 { margin: 0; }
+.fed-bloco h2 { margin-top: 0; }
+
+.fed-menu { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.fed-menu a {
+    padding: 10px 6px; text-align: center; font-weight: 700;
+    background: #fff; border: 1px solid var(--c-primary); border-radius: var(--radius-sm);
+    color: var(--c-primary); text-decoration: none;
+}
+.fed-menu a:hover, .fed-menu a.ativo { background: var(--c-primary); color: #fff; }
+
+@media (max-width: 560px) {
+    .fed-menu { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Dirigentes: cargo / foto / nome / e-mail */
+.fed-bloco .dir-grupo { margin: 26px 0 8px; padding-bottom: 6px; border-bottom: 2px solid var(--c-primary); }
+.fed-bloco .dir-grupo:first-child { margin-top: 0; }
+.dir-tabela { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.dir-tabela td { padding: 8px 6px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; overflow-wrap: anywhere; }
+.dir-cargo { width: 28%; font-weight: 700; }
+.dir-foto { width: 64px; }
+.dir-foto img, .dir-foto span {
+    width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
+    display: flex; align-items: center; justify-content: center; background: #e2e8f0;
+}
+.dir-email { width: 34%; }
+.dir-vago { color: #64748b; font-style: italic; }
+
+@media (max-width: 640px) {
+    .dir-tabela, .dir-tabela tbody { display: block; }
+    .dir-tabela tr {
+        display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 10px;
+        padding: 10px 0; border-bottom: 1px solid #e2e8f0;
+    }
+    .dir-tabela td { display: block; width: auto; padding: 0; border: 0; }
+    .dir-foto { grid-column: 1; grid-row: 1 / span 3; align-self: center; }
+    .dir-cargo, .dir-nome, .dir-email { grid-column: 2; }
+}
+
+/* Filiados: um bloco por situação */
+.fil-bloco { padding: 0; overflow: hidden; }
+.fed-bloco .fil-titulo { margin: 0; padding: 12px 16px; font-size: 1.15rem; }
+.fil-ativo    { background: #dcf2e0; }
+.fil-pendente { background: #fdf4c9; }
+.fil-inativo  { background: #fbe0e0; }
+.fil-vazio { margin: 0; padding: 12px 16px; }
+.fil-tabela { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.fil-tabela th, .fil-tabela td { padding: 8px 16px; text-align: left; border-top: 1px solid #e2e8f0; overflow-wrap: anywhere; }
+.fil-tabela th { font-size: .8rem; color: #64748b; }
+.fil-tabela th:first-child { width: 24%; }
+.fil-tabela th:last-child { width: 26%; }
+
+@media (max-width: 560px) {
+    .fil-tabela th, .fil-tabela td { padding: 8px 6px; font-size: .85rem; }
+    .fil-tabela th:first-child { width: 27%; }
+    .fil-tabela th:last-child { width: 30%; }
+}

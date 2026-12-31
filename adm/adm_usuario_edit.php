@@ -17,6 +17,7 @@ require_once __DIR__ . '/../sys/fn_acesso.php';
 require_once __DIR__ . '/../sys/fn_log.php';
 require_once __DIR__ . '/../cad/fn_usuario.php';
 require_once __DIR__ . '/../cad/fn_clube.php';
+require_once __DIR__ . '/../sys/fn_cargo.php';
 
 inicia_sessao();
 exigir_master();
@@ -151,7 +152,9 @@ $formData = [
     'idClube'        => (string) ($user['idClube']        ?? ''),
     'matBRA'         => (string) ($user['matBRA']         ?? ''),
     'matAFB'         => (string) ($user['matAFB']         ?? ''),
+    'cargo'          => (string) ($user['cargo']          ?? ''),
 ];
+$nomeComite = '';
 $fotoAtual = (string) ($user['foto'] ?? '');
 $flash     = null;
 
@@ -180,7 +183,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'idClube'        => trim($_POST['idClube']        ?? ''),
         'matBRA'         => trim($_POST['matBRA']         ?? ''),
         'matAFB'         => trim($_POST['matAFB']         ?? ''),
+        'cargo'          => trim($_POST['cargo']          ?? ''),
     ];
+    $nomeComite = trim($_POST['cargo_comite'] ?? '');
 
     if (empty($_POST['csrf']) || !hash_equals($csrf, $_POST['csrf'])) {
         $flash = ['tipo' => 'danger', 'texto' => 'Sessão expirada. Recarregue a página.'];
@@ -241,6 +246,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         if (!in_array($formData['acessSistema'], ['Não', 'Master'], true)) {
             $erros[] = 'acessSistema inválido.';
+        }
+
+        // ---- Cargo da diretoria ----
+        [$cargo, $erroCargo] = cargoDoPost($_POST);
+        if ($erroCargo !== null) {
+            $erros[] = $erroCargo;
         }
 
         // ---- Regularidade ----
@@ -382,6 +393,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'idClube'        => $idClube,
                     'matBRA'         => $formData['matBRA']        !== '' ? (int) $formData['matBRA']  : null,
                     'matAFB'         => $formData['matAFB']        !== '' ? (int) $formData['matAFB']  : null,
+                    'cargo'          => $cargo,
                 ];
 
                 // Foto: nova substitui; senão, se remover_foto marcado, remove; senão, mantém
@@ -405,6 +417,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         _sys_edit_apagarFoto($fotoAtual);
                     }
 
+                    // Cargo único: o ocupante anterior perde o cargo
+                    $anteriores = [];
+                    try {
+                        $anteriores = cargoLiberarOutros($cargo, $id);
+                    } catch (PDOException $e) {
+                        app_log('[sys_usuario_edit::cargo] ' . $e->getMessage(), 'ERRO');
+                    }
+
                     // Senha (se solicitada) — em separado, pois usa password_hash
                     $senhaOk = true;
                     if ($alterarSenha) {
@@ -416,7 +436,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     @gravaLog(usuario_id(), null, 'EDIT_USR', "Editou usuário ID $id");
 
                     if ($senhaOk) {
-                        $_SESSION['flash'] = ['tipo' => 'success', 'texto' => "Usuário ID $id atualizado com sucesso."];
+                        $aviso = empty($anteriores) ? '' : " O cargo $cargo foi retirado de " . implode(', ', $anteriores) . '.';
+                        $_SESSION['flash'] = ['tipo' => 'success', 'texto' => "Usuário ID $id atualizado com sucesso." . $aviso];
                     } else {
                         $_SESSION['flash'] = ['tipo' => 'warning', 'texto' => 'Dados salvos, mas não foi possível alterar a senha. Tente novamente.'];
                     }
@@ -744,6 +765,10 @@ require_once __DIR__ . '/../lay/cabecalho.php';
                     <?php endif; ?>
                 </p>
             </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <?= cargoCamposHtml($formData['cargo'], $nomeComite) ?>
         </div>
 
         <!-- ============== Senha ============== -->

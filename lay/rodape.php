@@ -42,7 +42,7 @@ if (in_array($layModulo, ['cad', 'evt', 'fin', 'adm'], true)
 
     <footer class="site-footer">
         <div class="site-footer-inner">
-            <p>&copy; <?= date('Y') ?> FBAF — Federação Baiana de Arco e Flecha</p>
+            <p>Desenvolvido por arqueiros baianos</p>
         </div>
     </footer>
 

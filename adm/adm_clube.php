@@ -456,7 +456,10 @@ require_once __DIR__ . '/../lay/cabecalho.php';
             <h1 style="margin-bottom:4px;">Clubes</h1>
             <p class="muted" style="margin:0;">Administração de clubes do sistema (Master).</p>
         </div>
-        <a href="/cad/usuario_index.php" class="btn btn-secondary btn-sm">← Voltar</a>
+        <div style="display:flex; gap:8px;">
+            <a href="/adm/adm_municipio.php" class="btn btn-secondary btn-sm">📍 Municípios</a>
+            <a href="/cad/usuario_index.php" class="btn btn-secondary btn-sm">← Voltar</a>
+        </div>
     </div>
 
     <?php if ($flash !== null): ?>

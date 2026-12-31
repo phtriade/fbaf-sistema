@@ -113,7 +113,12 @@ $formData = [
     'email'        => (string) ($clube['email']        ?? ''),
     'dtFundacao'   => (string) ($clube['dtFundacao']   ?? ''),
     'regularidade' => (string) ($clube['regularidade'] ?? ''),
+    'descricao'    => (string) ($clube['descricao']    ?? ''),
+    'telefone'     => (string) ($clube['telefone']     ?? ''),
+    'instagram'    => (string) ($clube['instagram']    ?? ''),
+    'idMunicipio'  => (string) ($clube['idMunicipio']  ?? ''),
 ];
+$municipios = listaMunicipios();
 $logoAtual = (string) ($clube['logo'] ?? '');
 $flash     = null;
 
@@ -128,7 +133,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'email'        => trim($_POST['email']        ?? ''),
         'dtFundacao'   => trim($_POST['dtFundacao']   ?? ''),
         'regularidade' => trim($_POST['regularidade'] ?? ''),
-    ];
+    ] + clubeSiteDoPost($_POST);
 
     if (empty($_POST['csrf']) || !hash_equals($csrf, $_POST['csrf'])) {
         $flash = ['tipo' => 'danger', 'texto' => 'Sessão expirada. Recarregue a página.'];
@@ -169,6 +174,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($formData['regularidade'] !== '' && !in_array($formData['regularidade'], ['Ativo', 'Inativo', 'Pendente'], true)) {
             $erros[] = 'Regularidade inválida.';
         }
+
+        [$dadosSite, $errosSite] = clubeSiteValidar($formData);
+        $erros = array_merge($erros, $errosSite);
 
         // ---- Unicidade dentro de cad_clube (excluindo self) ----
         if (empty($erros)) {
@@ -239,7 +247,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'email'        => $formData['email'],
                     'dtFundacao'   => $formData['dtFundacao']   !== '' ? $formData['dtFundacao']   : null,
                     'regularidade' => $formData['regularidade'] !== '' ? $formData['regularidade'] : null,
-                ];
+                ] + $dadosSite;
 
                 if ($novaLogoPath !== null) {
                     $update['logo'] = $novaLogoPath;
@@ -431,6 +439,10 @@ require_once __DIR__ . '/../lay/cabecalho.php';
                 </select>
             </div>
         </div>
+
+        <!-- ============== Página pública ============== -->
+        <h2>Página pública</h2>
+        <?php require __DIR__ . '/../cad/clube_campos_site.php'; ?>
 
         <!-- ============== Senha ============== -->
         <h2>Senha</h2>

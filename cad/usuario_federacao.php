@@ -27,6 +27,15 @@ if (tem_acesso_diretoria()) {
     ];
 }
 
+// Cargos da diretoria — Presidência ou Master
+if (opcao_diretoria_atual() === 'Presidencia' || is_master()) {
+    $menu[] = [
+        'rotulo' => 'Cargos',
+        'pagina' => '/cad/diretoria_cargos.php',
+        'icone'  => '🎖️',
+    ];
+}
+
 $pageTitle = 'Federação — FBAF';
 $activeNav = 'inicio';
 require_once __DIR__ . '/../lay/cabecalho.php';

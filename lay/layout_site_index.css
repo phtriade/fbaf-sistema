@@ -1,0 +1,39 @@
+/* /lay/layout_site_index.css — página inicial */
+.inicio { max-width: var(--container-max); margin: 0 auto; }
+
+/* Bloco 1: rolagem 2:1 — o excesso é cortado embaixo */
+.rolagem { aspect-ratio: 2 / 1; overflow: hidden; border-radius: var(--radius); background: #e2e8f0; margin-bottom: 20px; }
+.rolagem-trilho { display: flex; height: 100%; }
+.rolagem-item { flex: 0 0 100%; height: 100%; }
+.rolagem-item img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+
+/* Blocos 2 e 3: 1/3 e 2/3 */
+.inicio-linha { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; align-items: start; }
+.inicio-linha.sem-destaque { grid-template-columns: minmax(0, 1fr); }
+.inicio-linha > .card { margin: 0; }
+
+.destaque { text-align: center; }
+.destaque h2 { margin: 0 0 12px; font-size: 1.5rem; font-weight: 800; color: var(--c-primary); letter-spacing: .5px; }
+.destaque-foto { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: var(--radius); }
+.destaque-mais {
+    margin-top: 10px; padding: 4px 8px; border: 0; background: none; cursor: pointer;
+    color: var(--c-primary); font: inherit; font-weight: 700; text-decoration: underline;
+}
+
+.sobre h1 { margin-top: 0; font-size: 1.4rem; }
+.sobre p { line-height: 1.7; }
+
+.destaque-dialog {
+    width: calc(100% - 24px); max-width: 520px; max-height: calc(100vh - 24px);
+    overflow-y: auto; padding: 22px; text-align: center;
+    border: 0; border-radius: 10px; box-shadow: 0 12px 34px rgba(0, 0, 0, .25);
+    overflow-wrap: anywhere;
+}
+.destaque-dialog::backdrop { background: rgba(0, 0, 0, .5); }
+.destaque-dialog h2 { margin: 0 0 12px; color: var(--c-primary); }
+.destaque-dialog img { margin: 0 auto 12px; max-height: 280px; width: auto; border-radius: var(--radius); }
+.destaque-dialog p { text-align: left; line-height: 1.6; }
+
+@media (max-width: 700px) {
+    .inicio-linha { grid-template-columns: minmax(0, 1fr); }
+}

@@ -13,10 +13,94 @@ require_once __DIR__ . '/../sys/config.php';
  */
 const CLUBE_CAMPOS = [
     'cnpj', 'nome', 'curto', 'email', 'logo', 'dtFundacao', 'regularidade',
+    'descricao', 'telefone', 'instagram', 'idMunicipio',
 ];
 
 /** Tamanho mínimo da senha do clube */
 const CLUBE_SENHA_MIN_LEN = 6;
+
+// =========================================================================
+// Dados da página pública
+// =========================================================================
+
+/** Lista de municípios para o formulário (vazia se ainda não importados). */
+function listaMunicipios(): array
+{
+    try {
+        return db()->query('SELECT ID, nome FROM cad_municipio ORDER BY nome ASC')->fetchAll();
+    } catch (PDOException $e) {
+        app_log('[fn_clube::listaMunicipios] ' . $e->getMessage(), 'ERRO');
+        return [];
+    }
+}
+
+/** Clubes com regularidade Ativo, somente com os campos que podem ser públicos. */
+function listaClubesPublicos(): array
+{
+    try {
+        return db()->query(
+            "SELECT c.ID, c.nome, c.curto, c.email, c.logo, c.descricao, c.telefone,
+                    c.instagram, c.dtFundacao, m.nome AS municipio
+               FROM cad_clube c
+               LEFT JOIN cad_municipio m ON m.ID = c.idMunicipio
+              WHERE c.regularidade = 'Ativo'"
+        )->fetchAll();
+    } catch (PDOException $e) {
+        app_log('[fn_clube::listaClubesPublicos] ' . $e->getMessage(), 'ERRO');
+        return [];
+    }
+}
+
+/** Lê os campos públicos enviados pelo formulário. */
+function clubeSiteDoPost(array $post): array
+{
+    return [
+        'descricao'   => trim(str_replace("\r\n", "\n", (string) ($post['descricao'] ?? ''))),
+        'telefone'    => trim((string) ($post['telefone'] ?? '')),
+        'instagram'   => trim((string) ($post['instagram'] ?? '')),
+        'idMunicipio' => trim((string) ($post['idMunicipio'] ?? '')),
+    ];
+}
+
+/**
+ * Valida e normaliza os campos públicos.
+ *
+ * @return array{0: array<string,mixed>, 1: string[]} [dados para gravar, erros]
+ */
+function clubeSiteValidar(array $f): array
+{
+    $erros = [];
+
+    if (mb_strlen($f['descricao']) > 500) {
+        $erros[] = 'A apresentação deve ter no máximo 500 caracteres.';
+    }
+
+    // WhatsApp: guarda só DDD + número
+    $fone = preg_replace('/\D/', '', $f['telefone']);
+    if (strlen($fone) > 11 && strpos($fone, '55') === 0) $fone = substr($fone, 2);
+    if ($f['telefone'] !== '' && (strlen($fone) < 10 || strlen($fone) > 11)) {
+        $erros[] = 'WhatsApp inválido: informe DDD e número.';
+    }
+
+    // Instagram: aceita @nome, nome ou o endereço completo; guarda só o nome
+    $insta = preg_replace('~^(https?://)?(www\.)?instagram\.com/~i', '', $f['instagram']);
+    $insta = ltrim((string) preg_replace('~[/?#].*$~', '', $insta), '@');
+    if ($f['instagram'] !== '' && !preg_match('/^[A-Za-z0-9._]{1,30}$/', $insta)) {
+        $erros[] = 'Instagram inválido.';
+    }
+
+    $idMun = (int) $f['idMunicipio'];
+    if ($idMun > 0 && !in_array($idMun, array_map('intval', array_column(listaMunicipios(), 'ID')), true)) {
+        $erros[] = 'Município inválido.';
+    }
+
+    return [[
+        'descricao'   => $f['descricao'] !== '' ? $f['descricao'] : null,
+        'telefone'    => $fone !== '' ? $fone : null,
+        'instagram'   => $insta !== '' ? $insta : null,
+        'idMunicipio' => $idMun > 0 ? $idMun : null,
+    ], $erros];
+}
 
 // =========================================================================
 // CRUD base
@@ -32,7 +116,8 @@ function getClube(int $id)
 {
     try {
         $stmt = db()->prepare(
-            'SELECT cnpj, nome, curto, email, logo, dtFundacao, regularidade
+            'SELECT cnpj, nome, curto, email, logo, dtFundacao, regularidade,
+                    descricao, telefone, instagram, idMunicipio
                FROM cad_clube
               WHERE ID = :id
               LIMIT 1'

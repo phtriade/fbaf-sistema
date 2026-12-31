@@ -12,6 +12,8 @@ adm/foto/
 adm/logo/
 fin/doc/
 evt/doc/
+img/rolagem/
+img/destaque/
 
 # Backups do banco e arquivos locais
 *.sql

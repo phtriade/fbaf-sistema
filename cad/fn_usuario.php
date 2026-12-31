@@ -18,7 +18,7 @@ const USUARIO_CAMPOS = [
     'dtFiliado', 'dtNasc', 'sexo',
     'divBare', 'divComp', 'divRec', 'classificacao',
     'projeto', 'regularidade', 'idClube',
-    'matBRA', 'matAFB',
+    'matBRA', 'matAFB', 'cargo',
 ];
 
 /** Tamanho mínimo da senha do usuário */
@@ -43,7 +43,7 @@ function getUsuario(int $id)
             'SELECT acessFiliado, acessClube, acessDiretoria, acessSistema,
                     cpf, nome, curto, email, foto, dtFiliado, dtNasc, sexo,
                     divBare, divComp, divRec, classificacao, projeto,
-                    regularidade, idClube, matBRA, matAFB
+                    regularidade, idClube, matBRA, matAFB, cargo
                FROM cad_usuario
               WHERE ID = :id
               LIMIT 1'
