@@ -682,7 +682,7 @@ require_once __DIR__ . '/../lay/cabecalho.php';
                 </select>
             </div>
             <div class="form-field">
-                <label for="projeto">Projeto</label>
+                <label for="projeto">Filiado Social</label>
                 <select id="projeto" name="projeto">
                     <option value="">—</option>
                     <option value="S" <?= $formData['projeto'] === 'S' ? 'selected' : '' ?>>Sim</option>

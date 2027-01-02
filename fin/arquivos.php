@@ -159,6 +159,8 @@ foreach ($lista as $p) {
 $pageTitle = 'Arquivos — Patrimônio — FBAF';
 $activeNav = 'fin';
 require_once __DIR__ . '/../lay/cabecalho.php';
+require_once __DIR__ . '/../lay/topo_federacao.php';
+fed_topo('financas', '/fin/patrimonio.php', '/fin/patrimonio.php');
 ?>
 
 <?php if ($flash !== null): ?>
@@ -168,17 +170,12 @@ require_once __DIR__ . '/../lay/cabecalho.php';
 <?php endif; ?>
 
 <section class="card">
-    <?php fin_render_menu('/fin/movimentacao.php'); ?>
-
     <div class="c-page-header u-mb-8">
         <div class="c-page-header__main">
             <h1 class="c-page-header__title u-mb-4">Arquivos do Patrimônio</h1>
             <p class="muted c-page-header__subtitle u-m-0">
                 Fotos (até 5) e nota fiscal (1) por item de patrimônio.
             </p>
-        </div>
-        <div class="c-page-header__actions">
-            <a href="/fin/patrimonio.php" class="btn btn-secondary btn-sm">← Voltar</a>
         </div>
     </div>
 </section>

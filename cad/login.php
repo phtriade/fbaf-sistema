@@ -81,7 +81,7 @@ if ($flash === null && isset($_GET['recuperado'])) {
 $pageTitle = 'Entrar — FBAF';
 $activeNav = 'cad';
 $layCssExtra = ['layout_cad'];
-require_once __DIR__ . '/../lay/cabecalho.php';
+require_once __DIR__ . '/../lay/cabecalho_pub.php';
 ?>
 
 <section class="card c-container c-container--xs">

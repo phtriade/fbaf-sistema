@@ -141,7 +141,7 @@ $nomeRecupera     = $_SESSION['recupera_nome']       ?? '';
 $pageTitle = 'Recuperar senha — FBAF';
 $activeNav = '';
 $layCssExtra = ['layout_cad'];
-require_once __DIR__ . '/../lay/cabecalho.php';
+require_once __DIR__ . '/../lay/cabecalho_pub.php';
 ?>
 
 <?php if ($tokenValido): ?>

@@ -114,7 +114,7 @@ function alertas_clube(int $idClube): array
 function exigir_master(): void
 {
     if (!usuario_logado()) {
-        header('Location: /cad/login.php', true, 303);
+        header('Location: /index.php', true, 303);
         exit;
     }
     if (!is_master()) {

@@ -1,0 +1,19 @@
+/* /lay/layout_fin_credito.css — dívidas e multas */
+.cred-acoes { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.cred-titulo { margin: 20px 0 8px; }
+.cred-tabela { width: 100%; }
+.cred-detalhe { display: block; color: #64748b; overflow-wrap: anywhere; }
+.cred-vencida { display: block; color: var(--c-danger); font-weight: 700; }
+.cred-apagar { text-align: right; width: 1%; }
+.cred-apagar form { margin: 0; }
+.cred-oculto { position: absolute; left: -9999px; }
+
+@media (max-width: 640px) {
+    .cred-acoes .btn { flex: 1 1 100%; }
+    .cred-tabela, .cred-tabela tbody, .cred-tabela tr, .cred-tabela td { display: block; width: auto; }
+    .cred-tabela thead { display: none; }
+    .cred-tabela tr { border: 1px solid #e2e8f0; border-radius: var(--radius-sm); padding: 8px 10px; margin-bottom: 8px; }
+    .cred-tabela td { border: 0; padding: 3px 0; }
+    .cred-tabela td[data-rotulo]::before { content: attr(data-rotulo) ": "; font-size: .78rem; color: #64748b; }
+    .cred-apagar { text-align: right; }
+}

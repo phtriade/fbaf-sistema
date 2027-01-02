@@ -268,6 +268,8 @@ foreach ($blocoPendentes as $it) {
 $pageTitle = 'Prestação de Contas — Financeiro — FBAF';
 $activeNav = 'fin';
 require_once __DIR__ . '/../lay/cabecalho.php';
+require_once __DIR__ . '/../lay/topo_federacao.php';
+fed_topo('prestacao', '', '/cad/usuario_federacao.php');
 ?>
 
 <?php if ($flash !== null): ?>
@@ -283,9 +285,6 @@ require_once __DIR__ . '/../lay/cabecalho.php';
             <p class="muted c-page-header__subtitle u-m-0">
                 Envie fotos e relatório dos itens sob sua responsabilidade.
             </p>
-        </div>
-        <div class="c-page-header__actions">
-            <a href="/cad/usuario_federacao.php" class="btn btn-secondary btn-sm">← Voltar</a>
         </div>
     </div>
 </section>

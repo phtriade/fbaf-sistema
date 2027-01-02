@@ -561,6 +561,8 @@ unset($_SESSION['flash']);
 $pageTitle = 'Depreciação — Financeiro — FBAF';
 $activeNav = 'fin';
 require_once __DIR__ . '/../lay/cabecalho.php';
+require_once __DIR__ . '/../lay/topo_federacao.php';
+fed_topo('financas', '/fin/patrimonio.php', !empty($_GET['item']) ? '/fin/depreciacao.php' : '/fin/patrimonio.php');
 ?>
 
 <style>
@@ -672,15 +674,12 @@ require_once __DIR__ . '/../lay/cabecalho.php';
 
 <!-- ============================ TOPO / SUB-MENU ============================ -->
 <section class="card">
-    <?php fin_render_menu('/fin/patrimonio.php'); ?>
-
     <div class="dep-submenu">
         <?php if ($podeEditar): ?>
             <button type="button" class="btn" onclick="abrirDialogItem()">📉 Depreciar Item</button>
             <button type="button" class="btn btn-secondary" onclick="abrirDialogAuto()">⚙ Depreciação Automática</button>
             <button type="button" class="btn btn-secondary" onclick="abrirDialogStatus()">🔁 Mudar Status</button>
         <?php endif; ?>
-        <a href="/fin/patrimonio.php" class="btn btn-secondary">← Voltar</a>
     </div>
 </section>
 
@@ -801,7 +800,6 @@ require_once __DIR__ . '/../lay/cabecalho.php';
                 <h1 style="margin-bottom:4px;"><?= htmlspecialchars((string) ($itemAtual['nome'] ?? '—'), ENT_QUOTES, 'UTF-8') ?></h1>
                 <p class="muted" style="margin:0;">Detalhes e histórico de depreciações.</p>
             </div>
-            <a href="/fin/depreciacao.php" class="btn btn-secondary btn-sm">← Voltar à lista</a>
         </div>
 
         <div class="dep-info-box">

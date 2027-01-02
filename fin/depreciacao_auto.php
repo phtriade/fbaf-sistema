@@ -249,6 +249,8 @@ unset($_SESSION['flash']);
 $pageTitle = 'Depreciação Automática — Financeiro — FBAF';
 $activeNav = 'fin';
 require_once __DIR__ . '/../lay/cabecalho.php';
+require_once __DIR__ . '/../lay/topo_federacao.php';
+fed_topo('financas', '/fin/patrimonio.php', '/fin/depreciacao.php');
 ?>
 
 <style>
@@ -338,8 +340,6 @@ require_once __DIR__ . '/../lay/cabecalho.php';
 
 <!-- ============================ TOPO ============================ -->
 <section class="card">
-    <?php fin_render_menu('/fin/patrimonio.php'); ?>
-
     <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:6px;">
         <div style="flex:1; min-width:200px;">
             <h1 style="margin-bottom:4px;">Depreciação Automática</h1>
@@ -374,7 +374,6 @@ require_once __DIR__ . '/../lay/cabecalho.php';
                 <button type="submit" class="btn"
                         onclick="return daConfirmar()">💾 Depreciar automaticamente</button>
             <?php endif; ?>
-            <a href="/fin/depreciacao.php" class="btn btn-secondary">← Voltar</a>
         </div>
 
         <p class="muted" style="font-size:.82rem; margin:0;">

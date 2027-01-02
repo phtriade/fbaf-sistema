@@ -12,7 +12,7 @@ inicia_sessao();
 
 $pageTitle = 'Recordes — FBAF';
 $activeNav = 'site_recorde';
-require_once __DIR__ . '/lay/cabecalho.php';
+require_once __DIR__ . '/lay/cabecalho_pub.php';
 ?>
 
 <section class="card" style="max-width:900px; margin:0 auto;">

@@ -312,6 +312,8 @@ unset($_SESSION['flash']);
 $pageTitle = 'Auditoria — Financeiro — FBAF';
 $activeNav = 'fin';
 require_once __DIR__ . '/../lay/cabecalho.php';
+require_once __DIR__ . '/../lay/topo_federacao.php';
+fed_topo('financas', '/fin/patrimonio.php', '/fin/patrimonio.php');
 ?>
 
 <?php if ($flash !== null): ?>
@@ -321,8 +323,6 @@ require_once __DIR__ . '/../lay/cabecalho.php';
 <?php endif; ?>
 
 <section class="card">
-    <?php fin_render_menu('/fin/patrimonio.php'); ?>
-
     <div class="fin-submenu">
         <form method="get" action="/fin/auditoria.php" class="u-flex u-gap-12 u-flex-align-end u-flex-wrap">
             <div class="form-field">
@@ -342,7 +342,6 @@ require_once __DIR__ . '/../lay/cabecalho.php';
         </form>
 
         <div class="spacer"></div>
-        <a href="/fin/patrimonio.php" class="btn btn-secondary">← Voltar</a>
     </div>
 
     <p class="muted u-fs-md u-m-0">

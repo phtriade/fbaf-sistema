@@ -26,6 +26,7 @@ require_once __DIR__ . '/../sys/fn_sessao.php';
 require_once __DIR__ . '/../sys/fn_acesso.php';
 require_once __DIR__ . '/../sys/fn_log.php';
 require_once __DIR__ . '/../sys/fn_pagamento.php';
+require_once __DIR__ . '/../sys/fn_debito.php';
 require_once __DIR__ . '/../fin/fn_custa.php';
 require_once __DIR__ . '/../evt/fn_evento.php';
 require_once __DIR__ . '/fn_clube.php';
@@ -35,14 +36,14 @@ exigir_clube();
 
 $idClube = usuario_id();
 if ($idClube === null) {
-    header('Location: /cad/login.php', true, 303);
+    header('Location: /index.php', true, 303);
     exit;
 }
 
 $clube = getClube((int) $idClube);
 if ($clube === false) {
     sessao_encerrar();
-    header('Location: /cad/login.php', true, 303);
+    header('Location: /index.php', true, 303);
     exit;
 }
 
@@ -320,6 +321,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     $action = $_POST['action'] ?? '';
+
+    // -------- Pagar dívida ou multa (abre o ASAAS em nova aba) --------
+    if ($action === 'pagar_debito') {
+        $r = debitoLinkPagamento((int) ($_POST['id'] ?? 0), 'idClube', (int) $idClube);
+        if (!$r['ok']) {
+            $_SESSION['flash'] = ['tipo' => 'danger', 'texto' => $r['erro']];
+        }
+        header('Location: ' . ($r['ok'] ? $r['url'] : '/cad/clube_pagamento.php'), true, 303);
+        exit;
+    }
 
     // -------- Confirmar inscrição (cria pagamento + inscrição) --------
     if ($action === 'confirmar_inscricao') {
@@ -611,7 +622,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Busca pagamento e valida que é do clube
         try {
             $stmt = db()->prepare(
-                'SELECT ID, status, idCobrancaAsaas FROM sys_pagamento WHERE ID = :id AND idClube = :c LIMIT 1'
+                "SELECT ID, status, idCobrancaAsaas FROM sys_pagamento
+                  WHERE ID = :id AND idClube = :c AND tipo NOT IN ('divida', 'multa') LIMIT 1"
             );
             $stmt->execute([':id' => $pagId, ':c' => $idClube]);
             $pag = $stmt->fetch();
@@ -744,7 +756,8 @@ $pagamentos = _cp_listarPagamentos($idClube);
 
 $pageTitle = 'Pagamentos — FBAF';
 $activeNav = '';
-$layCssExtra = ['layout_cad'];
+$layCssExtra = ['layout_cad', 'layout_debitos'];
+$debitos = debitosAbertos('idClube', (int) $idClube);
 require_once __DIR__ . '/../lay/cabecalho.php';
 ?>
 
@@ -774,6 +787,8 @@ require_once __DIR__ . '/../lay/cabecalho.php';
 </section>
 
 <!-- ============================ LISTA DE PAGAMENTOS ============================ -->
+<?php require __DIR__ . '/../lay/bloco_debitos.php'; ?>
+
 <section class="card">
     <?php if (empty($pagamentos)): ?>
         <p class="muted u-m-0">Nenhum pagamento gerado pelo clube.</p>

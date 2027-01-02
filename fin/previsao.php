@@ -232,6 +232,8 @@ $saldoReal = $totalReal['entrada'] - $totalReal['despesa'];
 $pageTitle = 'Previsão Orçamentária — Financeiro — FBAF';
 $activeNav = 'fin';
 require_once __DIR__ . '/../lay/cabecalho.php';
+require_once __DIR__ . '/../lay/topo_federacao.php';
+fed_topo('painel', '/fin/previsao.php', '/fin/painel.php');
 ?>
 
 <style>
@@ -349,8 +351,6 @@ require_once __DIR__ . '/../lay/cabecalho.php';
 <?php endif; ?>
 
 <section class="card">
-    <?php fin_render_menu('/fin/previsao.php'); ?>
-
     <h1 style="margin-top:0;">Previsão Orçamentária</h1>
     <p class="muted" style="margin-top:0;">
         Compare o previsto com o realizado no ano. Categorias consideradas:

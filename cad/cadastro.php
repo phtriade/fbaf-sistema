@@ -141,7 +141,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $pageTitle = 'Novo cadastro — FBAF';
 $activeNav = 'cad';
-require_once __DIR__ . '/../lay/cabecalho.php';
+require_once __DIR__ . '/../lay/cabecalho_pub.php';
 ?>
 
 <section class="card c-container c-container--sm">

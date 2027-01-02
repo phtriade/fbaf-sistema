@@ -154,6 +154,8 @@ unset($_SESSION['flash']);
 $pageTitle = 'Conferência — Financeiro — FBAF';
 $activeNav = 'fin';
 require_once __DIR__ . '/../lay/cabecalho.php';
+require_once __DIR__ . '/../lay/topo_federacao.php';
+fed_topo('financas', '/fin/movimentacao.php', '/fin/movimentacao.php');
 ?>
 
 <?php if ($flash !== null): ?>
@@ -163,8 +165,6 @@ require_once __DIR__ . '/../lay/cabecalho.php';
 <?php endif; ?>
 
 <section class="card">
-    <?php fin_render_menu('/fin/movimentacao.php'); ?>
-
     <div class="fin-submenu">
         <form method="get" action="/fin/conferencia.php" class="u-flex u-gap-10 u-flex-align-end u-flex-wrap">
             <?php if ($mostrarVincular): ?>
@@ -190,7 +190,6 @@ require_once __DIR__ . '/../lay/cabecalho.php';
         <a href="/fin/calculo.php?ano=<?= (int) $anoSel ?>" class="btn">🧮 Calcular Ano</a>
 
         <div class="spacer"></div>
-        <a href="/fin/movimentacao.php" class="btn btn-secondary">← Voltar</a>
     </div>
 
     <p class="muted u-fs-md u-m-0">

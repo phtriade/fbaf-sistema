@@ -12,14 +12,7 @@
 //   - O bloqueio por "Visitante" fica em cada página que precisar
 //     (ex.: movimentacao.php, previsao.php), não no gate do módulo
 //
-// Menu financeiro (fin_menu_opcoes()):
-//   - Painel                (todos)
-//   - Balanço Anual         (todos)
-//   - Movimentação          (Conselho, Financa)
-//   - Patrimônio            (Conselho, Financa)
-//   - Contestações          (Conselho, Financa)
-//   - Regime de Custas      (Financa)
-//   - Previsão Orçamentária (Presidencia, Financa)
+// Os botões do menu ficam em /lay/topo_federacao.php (fed_menu).
 //
 // CSS do módulo: /lay/layout_fin.css (auto-loaded por /lay/rodape.php)
 // JS  do módulo: /lay/layout_fin.js  (auto-loaded por /lay/rodape.php)
@@ -36,7 +29,7 @@ inicia_sessao();
 // Gate de acesso ao módulo financeiro (login obrigatório, clube bloqueado)
 // -------------------------------------------------------------------------
 if (!usuario_logado()) {
-    header('Location: /cad/login.php', true, 303);
+    header('Location: /index.php', true, 303);
     exit;
 }
 if (usuario_tipo() !== 'usuario') {
@@ -52,43 +45,6 @@ if (usuario_tipo() !== 'usuario') {
 function fin_opcao_dir_atual(): string
 {
     return opcao_diretoria_atual() ?? 'Não';
-}
-
-/**
- * Itens do menu financeiro conforme a opção de diretoria do usuário logado.
- *
- * "Painel" e "Balanço Anual" aparecem para todos (qualquer diretoria / filiado).
- * "Regime de Custas" aparece só para Financa, antes de "Previsão Orçamentária".
- *
- * @return array<int,array{rotulo:string,pagina:string,icone:string}>
- */
-function fin_menu_opcoes(): array
-{
-    $opcaoDir = fin_opcao_dir_atual();
-
-    $opcoes = [
-        ['rotulo' => 'Painel', 'pagina' => '/fin/painel.php', 'icone' => '🏠'],
-    ];
-
-    $opcoes[] = ['rotulo' => 'Balanço Anual', 'pagina' => '/fin/balanco.php', 'icone' => '📊'];
-
-    // Conselho / Financa
-    if (in_array($opcaoDir, ['Conselho', 'Financa'], true)) {
-        $opcoes[] = ['rotulo' => 'Movimentação', 'pagina' => '/fin/movimentacao.php', 'icone' => '💸'];
-        $opcoes[] = ['rotulo' => 'Patrimônio',   'pagina' => '/fin/patrimonio.php',   'icone' => '🏛️'];
-        $opcoes[] = ['rotulo' => 'Contestações', 'pagina' => '/fin/contestacao.php',  'icone' => '⚖️'];
-    }
-
-    // Presidencia / Financa
-    if (in_array($opcaoDir, ['Presidencia', 'Financa'], true)) {
-        // Regime de Custas — só para Financa (antes de Previsão)
-        if ($opcaoDir === 'Financa') {
-            $opcoes[] = ['rotulo' => 'Regime de Custas', 'pagina' => '/fin/custas.php', 'icone' => '💵'];
-        }
-        $opcoes[] = ['rotulo' => 'Previsão Orçamentária', 'pagina' => '/fin/previsao.php', 'icone' => '📈'];
-    }
-
-    return $opcoes;
 }
 
 /**
@@ -139,6 +95,14 @@ function fin_permissoes(): array
             'ver'    => ['Financa'],
             'editar' => ['Financa'],
         ],
+        'divida' => [
+            'ver'    => ['Financa'],
+            'editar' => ['Financa'],
+        ],
+        'multa' => [
+            'ver'    => ['Financa'],
+            'editar' => ['Financa'],
+        ],
         'categoria' => [
             'ver'    => ['Financa'],
             'editar' => ['Financa'],
@@ -175,29 +139,6 @@ function fin_exigir_diretoria(array $opcoes): void
         header('Content-Type: text/html; charset=utf-8');
         exit('Acesso negado.');
     }
-}
-
-/**
- * Renderiza o menu horizontal do módulo (usar dentro do card principal).
- *
- * @param string $atual URL da página atual para destacar o item
- */
-function fin_render_menu(string $atual = ''): void
-{
-    $menu = fin_menu_opcoes();
-    ?>
-    <nav class="fin-menu" aria-label="Menu financeiro">
-        <?php foreach ($menu as $item):
-            $active = ($item['pagina'] === $atual) ? ' active' : '';
-        ?>
-            <a href="<?= htmlspecialchars($item['pagina'], ENT_QUOTES, 'UTF-8') ?>"
-               class="fin-menu-item<?= $active ?>">
-                <span class="fin-menu-icone" aria-hidden="true"><?= htmlspecialchars($item['icone'], ENT_QUOTES, 'UTF-8') ?></span>
-                <?= htmlspecialchars($item['rotulo'], ENT_QUOTES, 'UTF-8') ?>
-            </a>
-        <?php endforeach; ?>
-    </nav>
-    <?php
 }
 
 // -------------------------------------------------------------------------

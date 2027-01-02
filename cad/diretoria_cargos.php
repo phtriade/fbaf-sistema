@@ -78,6 +78,8 @@ $ocupantes = cargoOcupantes();
 $pageTitle = 'Cargos da diretoria — FBAF';
 $activeNav = 'inicio';
 require_once __DIR__ . '/../lay/cabecalho.php';
+require_once __DIR__ . '/../lay/topo_federacao.php';
+fed_topo('cargos', '', '/cad/usuario_federacao.php');
 ?>
 
 <section class="card">
@@ -85,9 +87,6 @@ require_once __DIR__ . '/../lay/cabecalho.php';
         <div class="c-page-header__main">
             <h1 class="c-page-header__title">Cargos da diretoria</h1>
             <p class="muted c-page-header__subtitle">O que for definido aqui aparece na página pública de Dirigentes.</p>
-        </div>
-        <div class="c-page-header__actions">
-            <a href="/cad/usuario_federacao.php" class="btn btn-secondary btn-sm">← Voltar</a>
         </div>
     </div>
 </section>

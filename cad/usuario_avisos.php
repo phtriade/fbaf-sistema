@@ -131,6 +131,8 @@ $pageTitle = 'Avisos — FBAF';
 $activeNav = '';
 $layCssExtra = ['layout_cad_avisos'];
 require_once __DIR__ . '/../lay/cabecalho.php';
+require_once __DIR__ . '/../lay/topo_federacao.php';
+fed_topo('avisos', '', '/cad/usuario_federacao.php');
 ?>
 
 <?php if ($flash !== null): ?>
@@ -147,7 +149,6 @@ require_once __DIR__ . '/../lay/cabecalho.php';
                 Avisos exibidos na página inicial. Ordenados por data de encerramento (mais recentes primeiro).
             </p>
         </div>
-        <a href="/cad/usuario_federacao.php" class="btn btn-secondary btn-sm">← Voltar</a>
     </div>
 
     <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">

@@ -25,7 +25,7 @@ $pageTitle   = 'Clubes — FBAF';
 $activeNav   = 'site_clube';
 $layCssExtra = ['layout_site_clube'];
 $layJsExtra  = ['layout_site_clube'];
-require_once __DIR__ . '/lay/cabecalho.php';
+require_once __DIR__ . '/lay/cabecalho_pub.php';
 ?>
 <!-- Ícones (Font Awesome) -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">

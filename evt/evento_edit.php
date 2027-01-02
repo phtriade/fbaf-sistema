@@ -13,7 +13,7 @@ require_once __DIR__ . '/fn_evento.php';
 inicia_sessao();
 
 if (!usuario_logado()) {
-    header('Location: /cad/login.php', true, 303);
+    header('Location: /index.php', true, 303);
     exit;
 }
 if (!pode_gerenciar_eventos()) {
@@ -336,6 +336,8 @@ foreach ($modalidadesCombo as $m) {
 $pageTitle = 'Evento — FBAF';
 $activeNav = '';
 require_once __DIR__ . '/../lay/cabecalho.php';
+require_once __DIR__ . '/../lay/topo_federacao.php';
+fed_topo('eventos', '', '/evt/evento.php');
 ?>
 
 <?php if ($flash !== null): ?>
@@ -375,7 +377,6 @@ require_once __DIR__ . '/../lay/cabecalho.php';
                     <?= $modo === 'editar' ? 'Altere os campos e clique em Salvar.' : 'Preencha os campos e clique em Salvar.' ?>
                 </p>
             </div>
-            <a href="/evt/evento.php" class="btn btn-secondary btn-sm">← Voltar</a>
         </div>
     </section>
 

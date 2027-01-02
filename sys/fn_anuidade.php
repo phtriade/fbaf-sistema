@@ -194,6 +194,10 @@ function pagamento_sincronizar(array $pag, array $asaas, string $evento = ''): s
     if ($evento !== '') $upd['evento'] = $evento;
     if (!empty($asaas['invoiceUrl']) && $mesmaCobranca) $upd['invoiceUrl'] = (string) $asaas['invoiceUrl'];
     if (isset($asaas['netValue']) && $mesmaCobranca)    $upd['valorLiquido'] = (float) $asaas['netValue'];
+    // dívidas e multas: a forma só é conhecida depois que o pagador escolhe
+    if (($pag['billingType'] ?? '') === 'UNDEFINED' && !empty($asaas['billingType']) && $mesmaCobranca) {
+        $upd['billingType'] = strtoupper((string) $asaas['billingType']);
+    }
 
     if ($pagoAgora && !($pagoAntes && !empty($pag['dtFechado']))) {
         $data = $asaas['clientPaymentDate'] ?? $asaas['confirmedDate'] ?? $asaas['paymentDate'] ?? null;

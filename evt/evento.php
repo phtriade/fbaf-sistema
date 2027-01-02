@@ -18,7 +18,7 @@ require_once __DIR__ . '/fn_evento.php';
 inicia_sessao();
 
 if (!usuario_logado()) {
-    header('Location: /cad/login.php', true, 303);
+    header('Location: /index.php', true, 303);
     exit;
 }
 if (!pode_gerenciar_eventos()) {
@@ -50,6 +50,8 @@ unset($_SESSION['flash']);
 $pageTitle = 'Eventos — FBAF';
 $activeNav = '';
 require_once __DIR__ . '/../lay/cabecalho.php';
+require_once __DIR__ . '/../lay/topo_federacao.php';
+fed_topo('eventos', '', '/cad/usuario_federacao.php');
 ?>
 
 <?php if ($flash !== null): ?>
@@ -64,7 +66,6 @@ require_once __DIR__ . '/../lay/cabecalho.php';
             <h1 class="c-page-header__title">Eventos</h1>
             <p class="muted c-page-header__subtitle">Gerenciamento de eventos da Federação.</p>
         </div>
-        <a href="/cad/usuario_index.php" class="btn btn-secondary btn-sm">← Voltar</a>
     </div>
 
     <nav class="evt-menu" aria-label="Menu de eventos">

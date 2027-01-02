@@ -113,6 +113,8 @@ unset($_SESSION['flash']);
 $pageTitle = 'Balanço Patrimonial — Financeiro — FBAF';
 $activeNav = 'fin';
 require_once __DIR__ . '/../lay/cabecalho.php';
+require_once __DIR__ . '/../lay/topo_federacao.php';
+fed_topo('painel', '/fin/balanco.php', '/fin/painel.php');
 ?>
 
 <?php if ($flash !== null): ?>
@@ -122,8 +124,6 @@ require_once __DIR__ . '/../lay/cabecalho.php';
 <?php endif; ?>
 
 <section class="card">
-    <?php fin_render_menu('/fin/balanco.php'); ?>
-
     <h1 class="u-mt-0">Balanço Patrimonial</h1>
 
     <nav class="bal-tabs">

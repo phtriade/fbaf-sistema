@@ -33,6 +33,7 @@ require_once __DIR__ . '/../sys/config.php';
 require_once __DIR__ . '/../sys/fn_sessao.php';
 require_once __DIR__ . '/../sys/fn_log.php';
 require_once __DIR__ . '/../sys/fn_pagamento.php';
+require_once __DIR__ . '/../sys/fn_debito.php';
 require_once __DIR__ . '/../fin/fn_custa.php';
 
 inicia_sessao();
@@ -53,6 +54,7 @@ const PAG_TIPOS_DISPLAY = [
     'anuidade_competidor' => 'Anuidade Competidor',
     'compra'              => 'Compras',
     'curso'               => 'Inscrição em Cursos',
+    'divida'              => 'Dívidas',
     'doacao'              => 'Doações',
     'evento'              => 'Inscrições em Eventos',
     'multa'               => 'Multas',
@@ -279,6 +281,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     $action = $_POST['action'] ?? '';
+
+    // =====================================================================
+    // PAGAR DÍVIDA OU MULTA (abre o ASAAS em nova aba)
+    // =====================================================================
+    if ($action === 'pagar_debito') {
+        $r = debitoLinkPagamento((int) ($_POST['id'] ?? 0), 'idUsuario', (int) $idUsuario);
+        if (!$r['ok']) {
+            $_SESSION['flash'] = ['tipo' => 'danger', 'texto' => $r['erro']];
+        }
+        header('Location: ' . ($r['ok'] ? $r['url'] : '/cad/usuario_pagamento.php'), true, 303);
+        exit;
+    }
+
+    // Com dívida ou multa em aberto, não se renova a anuidade
+    if (in_array($action, ['pagar_anuidade', 'confirmar_anuidade', 'cancelar_e_gerar_nova_anuidade'], true)
+        && !empty(debitosAbertos('idUsuario', (int) $idUsuario))
+    ) {
+        $_SESSION['flash'] = ['tipo' => 'warning', 'texto' => 'Não é possível renovar a anuidade até que todas as dívidas e multas sejam quitadas.'];
+        header('Location: /cad/usuario_pagamento.php', true, 303);
+        exit;
+    }
 
     // =====================================================================
     // PAGAR ANUIDADE — dispara checagem
@@ -581,6 +604,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pag = getPagamento($idLocal);
         if ($pag === false || (int) ($pag['idUsuario'] ?? 0) !== (int) $idUsuario) {
             $_SESSION['flash'] = ['tipo' => 'danger', 'texto' => 'Pagamento não encontrado.'];
+        } elseif (in_array(strtolower((string) $pag['tipo']), DEBITO_TIPOS, true)) {
+            $_SESSION['flash'] = ['tipo' => 'warning', 'texto' => 'Dívidas e multas não podem ser canceladas.'];
         } elseif (strtoupper((string) $pag['status']) !== 'PENDING') {
             $_SESSION['flash'] = ['tipo' => 'warning', 'texto' => 'Só é possível cancelar cobranças com status PENDENTE.'];
         } elseif (empty($pag['idCobrancaAsaas'])) {
@@ -650,9 +675,12 @@ unset($_SESSION['flash']);
 
 $pagamentos = listaPagamento((int) $idUsuario, null, null, null);
 
+$debitos = debitosAbertos('idUsuario', (int) $idUsuario);
+
 $porTipo = [];
 if (is_array($pagamentos)) {
     foreach ($pagamentos as $p) {
+        if (debitoAberto($p)) continue; // já aparece no bloco de pendentes
         $t = strtolower(trim((string) ($p['tipo'] ?? '')));
         if ($t === '') $t = 'outros';
         if (!isset($porTipo[$t])) $porTipo[$t] = [];
@@ -662,7 +690,7 @@ if (is_array($pagamentos)) {
 
 $pageTitle = 'Pagamentos — FBAF';
 $activeNav = 'inicio';
-$layCssExtra = ['layout_cad_pagamento'];
+$layCssExtra = ['layout_cad_pagamento', 'layout_debitos'];
 require_once __DIR__ . '/../lay/cabecalho.php';
 ?>
 
@@ -698,13 +726,33 @@ require_once __DIR__ . '/../lay/cabecalho.php';
             <button type="submit" name="action" value="atualizar_todos" class="btn btn-secondary">
                 🔄 Atualizar
             </button>
-            <button type="submit" name="action" value="pagar_anuidade" class="btn"
-                    <?= !$cpfOk ? 'disabled title="Corrija o CPF no perfil para poder gerar cobranças"' : '' ?>>
-                💳 Pagar Anuidade
-            </button>
+            <?php if (!empty($debitos)): ?>
+                <button type="button" class="btn deb-bloqueado" aria-disabled="true"
+                        onclick="document.getElementById('dlg-debito-aviso').showModal()">
+                    💳 Pagar Anuidade
+                </button>
+            <?php else: ?>
+                <button type="submit" name="action" value="pagar_anuidade" class="btn"
+                        <?= !$cpfOk ? 'disabled title="Corrija o CPF no perfil para poder gerar cobranças"' : '' ?>>
+                    💳 Pagar Anuidade
+                </button>
+            <?php endif; ?>
         </div>
     </form>
 </section>
+
+<!-- ============================ DÍVIDAS E MULTAS ============================ -->
+<?php require __DIR__ . '/../lay/bloco_debitos.php'; ?>
+
+<?php if (!empty($debitos)): ?>
+<dialog id="dlg-debito-aviso" class="lay-dialogo lay-dialogo--sm">
+    <h2>Anuidade bloqueada</h2>
+    <p>Não é possível renovar a anuidade até que todas as dívidas e multas sejam quitadas.</p>
+    <div class="lay-dialogo-acoes">
+        <button type="button" class="btn" data-dialog-close="dlg-debito-aviso">Entendi</button>
+    </div>
+</dialog>
+<?php endif; ?>
 
 <!-- ============================ HISTÓRICO POR TIPO ============================ -->
 <?php
@@ -734,10 +782,12 @@ if ($pagamentos === false) {
                             $stClass    = _pag_status_class($st);
                             $valor      = (float) ($p['valor'] ?? 0);
                             $billing    = (string) ($p['billingType'] ?? '—');
+                            if ($billing === 'UNDEFINED') $billing = '—';
                             $dtVenc     = (string) ($p['dtVencimento'] ?? '');
                             $msg        = trim((string) ($p['msg'] ?? ''));
 
-                            $cancelavel = ($st === 'PENDING') && !empty($p['idCobrancaAsaas']);
+                            $cancelavel = ($st === 'PENDING') && !empty($p['idCobrancaAsaas'])
+                                && !in_array(strtolower((string) ($p['tipo'] ?? '')), DEBITO_TIPOS, true);
                             $invoiceUrl = (string) ($p['invoiceUrl'] ?? '');
                             $temLink    = ($invoiceUrl !== '' && $st !== 'DELETED');
 

@@ -29,7 +29,7 @@ $clube = $id !== null ? getClube($id) : false;
 // Sessão quebrada (clube removido do banco, mas sessão ativa)
 if ($clube === false) {
     sessao_encerrar();
-    header('Location: /cad/login.php', true, 303);
+    header('Location: /index.php', true, 303);
     exit;
 }
 

@@ -24,7 +24,7 @@ require_once __DIR__ . '/fn_evento.php';
 inicia_sessao();
 
 if (!usuario_logado()) {
-    header('Location: /cad/login.php', true, 303);
+    header('Location: /index.php', true, 303);
     exit;
 }
 if (!pode_gerenciar_eventos()) {
@@ -181,6 +181,8 @@ if ($modo === 'editar' && $modalRow !== null) {
 $pageTitle = 'Modalidades — Eventos — FBAF';
 $activeNav = '';
 require_once __DIR__ . '/../lay/cabecalho.php';
+require_once __DIR__ . '/../lay/topo_federacao.php';
+fed_topo('eventos', '', !empty($_GET) ? '/evt/modalidade_edit.php' : '/evt/evento.php');
 ?>
 
 <?php if ($flash !== null): ?>
@@ -201,7 +203,6 @@ require_once __DIR__ . '/../lay/cabecalho.php';
             </div>
             <div class="c-page-header__actions">
                 <a href="/evt/modalidade_edit.php?novo=1" class="btn btn-sm">➕ Nova Modalidade</a>
-                <a href="/evt/evento.php" class="btn btn-secondary btn-sm">← Voltar</a>
             </div>
         </div>
     </section>
@@ -271,7 +272,6 @@ require_once __DIR__ . '/../lay/cabecalho.php';
                     <?= $modo === 'editar' ? 'Altere os campos e clique em Salvar.' : 'Preencha os campos e clique em Salvar.' ?>
                 </p>
             </div>
-            <a href="/evt/modalidade_edit.php" class="btn btn-secondary btn-sm">← Voltar</a>
         </div>
     </section>
 

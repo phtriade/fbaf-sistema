@@ -214,6 +214,8 @@ unset($_SESSION['flash']);
 $pageTitle = 'Regime de Custas — Financeiro — FBAF';
 $activeNav = 'fin';
 require_once __DIR__ . '/../lay/cabecalho.php';
+require_once __DIR__ . '/../lay/topo_federacao.php';
+fed_topo('financas', '/fin/custas.php', '/fin/financas.php');
 ?>
 
 <?php if ($flash !== null): ?>
@@ -231,13 +233,10 @@ require_once __DIR__ . '/../lay/cabecalho.php';
                 à vista soma-se o percentual configurado na coluna À Vista (limite 100%).
             </p>
         </div>
-        <a href="/fin/painel.php" class="btn btn-secondary btn-sm">← Voltar</a>
     </div>
 </section>
 
 <section class="card">
-    <?php fin_render_menu('/fin/custas.php'); ?>
-
     <div class="custas-toolbar">
         <div class="custas-toolbar-left">
             <strong class="u-fs-lg">Itens cadastrados</strong>

@@ -137,7 +137,7 @@ function usuario_email(): ?string
 // =========================================================================
 
 /**
- * Exige que haja alguém logado. Redireciona para o login se não.
+ * Exige que haja alguém logado. Vai para a página inicial se não.
  * Retorna o tipo ('usuario' | 'clube') do logado.
  *
  * @return string
@@ -145,7 +145,7 @@ function usuario_email(): ?string
 function exigir_login(): string
 {
     if (!usuario_logado()) {
-        header('Location: /cad/login.php', true, 303);
+        header('Location: /index.php', true, 303);
         exit;
     }
     return $_SESSION[SESS_USER_TIPO];
@@ -153,7 +153,7 @@ function exigir_login(): string
 
 /**
  * Exige que o tipo logado seja exatamente $tipo.
- * - Não logado → redireciona para login
+ * - Não logado → página inicial
  * - Logado com outro tipo → 403
  *
  * @param  string $tipo 'usuario' | 'clube'

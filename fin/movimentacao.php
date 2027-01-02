@@ -448,6 +448,8 @@ $dDescricao = (string) ($dialogData['descricao'] ?? '');
 $pageTitle = 'Movimentação — Financeiro — FBAF';
 $activeNav = 'fin';
 require_once __DIR__ . '/../lay/cabecalho.php';
+require_once __DIR__ . '/../lay/topo_federacao.php';
+fed_topo('financas', '/fin/movimentacao.php', '/fin/financas.php');
 ?>
 
 <?php if ($flash !== null): ?>
@@ -456,17 +458,16 @@ require_once __DIR__ . '/../lay/cabecalho.php';
     </div>
 <?php endif; ?>
 
+<?php if ($podeEditar): ?>
 <section class="card">
-    <?php fin_render_menu('/fin/movimentacao.php'); ?>
-    <?php if ($podeEditar): ?>
         <div class="u-flex u-gap-10 u-flex-wrap">
             <button type="button" class="btn" onclick="finMovAbrirNovo()">➕ Incluir Movimentação</button>
             <button type="button" class="btn btn-secondary" onclick="finMovAbrirCsv()">📤 Subir .csv</button>
             <a href="/fin/conferencia.php" class="btn btn-secondary">🔎 Conferência</a>
             <a href="/fin/categoria.php" class="btn btn-secondary">🏷 Gerir Categorias</a>
         </div>
-    <?php endif; ?>
 </section>
+<?php endif; ?>
 
 <?php if ($csvPreview !== null): ?>
     <?php $v = $csvPreview['valid'] ?? []; $i = $csvPreview['invalid'] ?? []; ?>

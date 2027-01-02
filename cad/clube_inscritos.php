@@ -24,7 +24,7 @@ exigir_clube();
 
 $idClube = usuario_id();
 if ($idClube === null) {
-    header('Location: /cad/login.php', true, 303);
+    header('Location: /index.php', true, 303);
     exit;
 }
 

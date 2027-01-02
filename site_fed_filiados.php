@@ -58,7 +58,7 @@ $pageTitle   = 'Filiados — Federação — FBAF';
 $activeNav   = 'site_federacao';
 $fedAtivo    = 'filiados';
 $layCssExtra = ['layout_site_federacao'];
-require_once __DIR__ . '/lay/cabecalho.php';
+require_once __DIR__ . '/lay/cabecalho_pub.php';
 require_once __DIR__ . '/lay/menu_federacao.php';
 
 if ($erro): ?>

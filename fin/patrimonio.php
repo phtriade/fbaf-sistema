@@ -604,6 +604,8 @@ unset($_SESSION['pat_dialog_open'], $_SESSION['pat_dialog_data']);
 $pageTitle = 'Patrimônio — Financeiro — FBAF';
 $activeNav = 'fin';
 require_once __DIR__ . '/../lay/cabecalho.php';
+require_once __DIR__ . '/../lay/topo_federacao.php';
+fed_topo('financas', '/fin/patrimonio.php', '/fin/financas.php');
 ?>
 
 <style>
@@ -674,8 +676,6 @@ require_once __DIR__ . '/../lay/cabecalho.php';
 
 <!-- ============================ TOPO ============================ -->
 <section class="card">
-    <?php fin_render_menu('/fin/patrimonio.php'); ?>
-
     <div class="pat-submenu">
         <?php if ($podeEditar): ?>
             <button type="button" class="btn" onclick="abrirPatDialog()">➕ Incluir Patrimônio</button>

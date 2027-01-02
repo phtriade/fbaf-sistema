@@ -35,7 +35,7 @@ $user = $id !== null ? getUsuario($id) : false;
 // Sessão quebrada (usuário foi removido do banco, mas session ainda ativa)
 if ($user === false) {
     sessao_encerrar();
-    header('Location: /cad/login.php', true, 303);
+    header('Location: /index.php', true, 303);
     exit;
 }
 
